@@ -407,5 +407,29 @@ select tests.ok(
   'student sees their fulfilled request and can open the shared resource');
 reset role;
 
+-- =====================================================================
+-- Hiding feedback comments (migration 20261112120000)
+-- =====================================================================
+select tests.become('a0000000-0000-0000-0000-00000000000a');
+select tests.ok(tests.affected($$update public.feedback set comment_hidden = true$$) = 0,
+  'student cannot hide feedback comments');
+reset role;
+select tests.become('02000000-0000-0000-0000-000000000002');
+select tests.ok(tests.affected($$update public.feedback set comment_hidden = true$$) = 0,
+  'organiser cannot hide comments on another organiser''s workshop');
+reset role;
+select tests.become('01000000-0000-0000-0000-000000000001');
+select tests.ok(tests.affected($$update public.feedback set comment_hidden = true$$) = 1,
+  'organiser can hide a comment on their own workshop');
+select tests.throws($$update public.feedback set comment = 'Edited by organiser'$$,
+  '42501', 'organiser still cannot edit the comment text');
+select tests.throws($$update public.feedback set rating = 5$$,
+  '42501', 'organiser still cannot change the rating');
+reset role;
+select tests.become('a0000000-0000-0000-0000-00000000000a');
+select tests.ok((select comment_hidden and comment is not null from public.feedback),
+  'student still sees their own (hidden) comment');
+reset role;
+
 select tests.ok(true, 'ALL DATABASE TESTS PASSED');
 rollback;

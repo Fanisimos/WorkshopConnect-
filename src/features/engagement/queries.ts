@@ -92,7 +92,7 @@ export async function getWorkshopFeedback(workshopId: string) {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("feedback")
-    .select("id, rating, comment, created_at")
+    .select("id, rating, comment, comment_hidden, created_at")
     .eq("workshop_id", workshopId)
     .order("created_at", { ascending: false });
   if (error) throw new Error("Could not load feedback");

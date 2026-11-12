@@ -2,6 +2,8 @@ import Link from "next/link";
 
 import { Card } from "@/components/ui/card";
 import { Stat } from "@/components/ui/stat";
+import { SubmitButton } from "@/components/ui/submit-button";
+import { setCommentHidden } from "@/features/engagement/actions";
 
 import { BarList, ConfidenceComparison } from "./charts";
 import { formatChange, formatScore, type FeedbackSummary, type PulseSummary, type TopicDemand } from "./compute";
@@ -130,24 +132,63 @@ export function LearningNeedsPanel({
   );
 }
 
-export function CommentsPanel({ comments }: { comments: { id: string; rating: number; comment: string | null; created_at: string }[] }) {
+type Comment = { id: string; rating: number; comment: string | null; comment_hidden: boolean; created_at: string };
+
+export function CommentsPanel({ comments, workshopId }: { comments: Comment[]; workshopId: string }) {
   const withText = comments.filter((c) => c.comment);
+  const shown = withText.filter((c) => !c.comment_hidden);
+  const hidden = withText.filter((c) => c.comment_hidden);
   return (
     <Card className="p-5">
       <h2 className="font-semibold text-ink">Comments</h2>
-      <p className="text-sm text-ink-muted">Shown without student names.</p>
-      {withText.length === 0 ? (
-        <p className="mt-4 text-sm text-ink-muted">No written comments yet.</p>
+      <p className="text-sm text-ink-muted">
+        Shown without student names. Hide a comment that is off-topic; its rating still counts.
+      </p>
+      {shown.length === 0 ? (
+        <p className="mt-4 text-sm text-ink-muted">{hidden.length ? "No visible comments." : "No written comments yet."}</p>
       ) : (
         <ul className="mt-4 space-y-3">
-          {withText.map((c) => (
-            <li key={c.id} className="rounded-lg bg-slate-50 p-3">
-              <p className="text-xs font-medium text-ink-muted">Rated {c.rating}/5</p>
-              <p className="mt-1 text-sm whitespace-pre-line text-ink">{c.comment}</p>
-            </li>
+          {shown.map((c) => (
+            <CommentItem key={c.id} comment={c} workshopId={workshopId} />
           ))}
         </ul>
       )}
+      {hidden.length > 0 && (
+        <details className="mt-4">
+          <summary className="cursor-pointer text-sm font-medium text-ink-muted hover:text-ink">
+            Hidden comments ({hidden.length})
+          </summary>
+          <ul className="mt-3 space-y-3">
+            {hidden.map((c) => (
+              <CommentItem key={c.id} comment={c} workshopId={workshopId} />
+            ))}
+          </ul>
+        </details>
+      )}
     </Card>
+  );
+}
+
+function CommentItem({ comment: c, workshopId }: { comment: Comment; workshopId: string }) {
+  return (
+    <li className={`flex items-start justify-between gap-3 rounded-lg p-3 ${c.comment_hidden ? "border border-dashed border-line" : "bg-slate-50"}`}>
+      <div className="min-w-0">
+        <p className="text-xs font-medium text-ink-muted">Rated {c.rating}/5</p>
+        <p className={`mt-1 text-sm break-words whitespace-pre-line ${c.comment_hidden ? "text-ink-muted" : "text-ink"}`}>{c.comment}</p>
+      </div>
+      <form action={setCommentHidden.bind(null, c.id, workshopId, !c.comment_hidden)} className="shrink-0">
+        <SubmitButton variant="secondary" size="sm" pendingText="Saving…">
+          {c.comment_hidden ? (
+            <>
+              Show<span className="sr-only"> comment</span> again
+            </>
+          ) : (
+            <>
+              Hide<span className="sr-only"> comment</span>
+            </>
+          )}
+        </SubmitButton>
+      </form>
+    </li>
   );
 }

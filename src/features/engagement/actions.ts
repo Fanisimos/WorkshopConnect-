@@ -159,6 +159,20 @@ export async function deleteResource(resourceId: string, workshopId: string): Pr
   refresh(workshopId);
 }
 
+/** Hide (or show again) an off-topic comment in the organiser's insights. The rating still counts. */
+export async function setCommentHidden(feedbackId: string, workshopId: string, hidden: boolean): Promise<void> {
+  await assertRole("organiser");
+  if (!isUuid(feedbackId) || !isUuid(workshopId)) throw new Error("Comment not found");
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("feedback")
+    .update({ comment_hidden: hidden })
+    .eq("id", feedbackId)
+    .select("id");
+  if (error || !data?.length) throw new Error("Could not update comment");
+  refresh(workshopId);
+}
+
 export async function markRequestInProgress(requestId: string): Promise<void> {
   await assertRole("organiser");
   if (!isUuid(requestId)) throw new Error("Request not found");

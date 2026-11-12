@@ -148,6 +148,18 @@ try {
   ok(await org.getByText("Clear examples. More practice on JOINs please.").isVisible(), "comment shown (without student name)");
   await shot(org, "organiser-insights");
 
+  // hide an off-topic comment, then show it again (the rating keeps counting)
+  await org.getByRole("button", { name: "Hide comment" }).click();
+  await org.getByText("Hidden comments (1)").waitFor();
+  ok(
+    !(await org.getByText("Clear examples. More practice on JOINs please.").isVisible()) && (await org.getByText("4.0").first().isVisible()),
+    "organiser hides a comment; the 4.0 rating still counts",
+  );
+  await org.getByText("Hidden comments (1)").click();
+  await org.getByRole("button", { name: "Show comment again" }).click();
+  await org.getByText("Hidden comments (1)").waitFor({ state: "detached" });
+  ok(await org.getByText("Clear examples. More practice on JOINs please.").isVisible(), "organiser shows the comment again");
+
   await needsRow.getByRole("link", { name: "Share resource" }).click();
   await org.waitForURL(/follow-up\?topic=SQL/);
   const share = org.locator("#share");

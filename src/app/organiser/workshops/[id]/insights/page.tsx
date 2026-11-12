@@ -39,7 +39,7 @@ export default async function WorkshopInsightsPage({ params }: PageProps<"/organ
         <PulsePanel summary={summarisePulse(pulse)} />
       </div>
       <LearningNeedsPanel demand={demand} followUpHref={followUpHref} />
-      <CommentsPanel comments={feedback} />
+      <CommentsPanel comments={feedback} workshopId={workshop.id} />
     </div>
   );
 }

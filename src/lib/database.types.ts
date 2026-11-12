@@ -53,6 +53,7 @@ export type Database = {
       feedback: {
         Row: {
           comment: string | null
+          comment_hidden: boolean
           created_at: string
           id: string
           rating: number
@@ -61,6 +62,7 @@ export type Database = {
         }
         Insert: {
           comment?: string | null
+          comment_hidden?: boolean
           created_at?: string
           id?: string
           rating: number
@@ -69,6 +71,7 @@ export type Database = {
         }
         Update: {
           comment?: string | null
+          comment_hidden?: boolean
           created_at?: string
           id?: string
           rating?: number
