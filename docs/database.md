@@ -36,6 +36,7 @@ erDiagram
     timestamptz starts_at
     timestamptz ends_at "> starts_at"
     text location "2-120"
+    text contact_email "optional, shown to students"
     text_array focus_topics "<= 8"
     workshop_status status "draft | published | completed | cancelled"
     timestamptz created_at
@@ -58,6 +59,7 @@ erDiagram
     uuid workshop_id FK
     smallint rating "1-5"
     text comment "<= 1000, optional"
+    boolean comment_hidden "organiser can hide"
     timestamptz created_at
   }
   learning_pulse_responses {
@@ -104,6 +106,8 @@ erDiagram
 | `workshop_qr_tokens` (instead of `workshops.qr_token`) | Students can read workshops; RLS can't hide one column from them while showing it to organisers |
 | `learning_pulse_responses` | The Learning Pulse feature |
 | `resources` + `resource_requests.resource_id`, `organiser_note`, `fulfilled_at`, `topic` | Sharing resources and fulfilling requests |
+| `feedback.comment_hidden` (added 2026-11-12) | Organisers hide off-topic comments; added after the first real-user trial |
+| `workshops.contact_email` (added 2026-12-01) | Students can see who to ask; requested by the student group |
 
 ## Constraints and integrity
 
@@ -133,7 +137,7 @@ erDiagram
 | workshops | read non-draft | create, edit, delete drafts; read own drafts | — |
 | workshop_qr_tokens | — | read | — |
 | attendance | read own; create only via `check_in()` | read | — |
-| feedback | create own (attendees only), read own; no edits | read | — |
+| feedback | create own (attendees only), read own; no edits | read; hide/show a comment (`comment_hidden` only) | — |
 | learning_pulse_responses | create own (attendees only), read own; no edits | read | — |
 | resources | read for non-draft workshops | create, edit, delete | — |
 | resource_requests | create own (always `pending`), read own; no edits | read; update `status`, `resource_id`, `organiser_note` only | — |

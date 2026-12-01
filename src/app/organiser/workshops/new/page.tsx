@@ -8,13 +8,18 @@ import { requireRole } from "@/lib/auth";
 export const metadata: Metadata = { title: "New workshop" };
 
 export default async function NewWorkshopPage() {
-  await requireRole("organiser");
+  const user = await requireRole("organiser");
 
   return (
     <div className="mx-auto max-w-2xl">
       <PageHeader title="New workshop" description="Students can see a workshop once it's published." />
       <Card className="p-5 sm:p-6">
-        <WorkshopForm action={createWorkshop} mode="create" cancelHref="/organiser/workshops" />
+        <WorkshopForm
+          action={createWorkshop}
+          mode="create"
+          cancelHref="/organiser/workshops"
+          defaults={{ contactEmail: user.email ?? "" }}
+        />
       </Card>
     </div>
   );

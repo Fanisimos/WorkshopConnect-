@@ -20,7 +20,7 @@ Honest limits of the MVP, and what a production version would need.
 - **One role per account.** Someone who is both a student and an organiser needs two accounts.
 - **Email ownership is not verified**: email confirmation is turned off for demos because Supabase's built-in email is heavily rate-limited. Production would use a proper email provider and turn confirmation on.
 - Any email address can register; there is no restriction to a university domain.
-- No password-reset page (Supabase supports it; not built).
+- Password reset emails come from Supabase's built-in email service, which sends only a few emails per hour per project. Fine for a pilot; production would use a proper email provider. With Supabase's default email template the reset link works only on the device where it was requested; changing the template (see README) removes that limit.
 - Organisers only see their own workshops. Shared team ownership is not supported.
 
 ## Privacy
@@ -51,9 +51,10 @@ From a presentation and Q&A with a student group on 2026-12-01. Recorded as the 
 
 | Idea | Notes |
 |---|---|
-| Password reset | Supabase supports it ("Forgot password?" → email link). Highest priority. |
+| Password reset | **Built 2026-12-01.** |
 | Engagement check: 2–3 short questions after a workshop | Shows students engaged with the content; still not proof of attendance. |
 | Location check at check-in (e.g. within 500 m of the venue) | Stronger evidence of presence than a QR code alone; needs location permission; indoor GPS is imprecise. |
 | Attendance ranking / brackets per student | Data already exists; brackets (e.g. 1–2, 3–5, 6+ workshops) to be decided. |
-| Support contact email | Small addition (e.g. footer link). |
-| Organiser contact email on the workshop page | Students currently see the organiser's name only. |
+| Support contact email | **Built 2026-12-01** (footer, when `NEXT_PUBLIC_SUPPORT_EMAIL` is set). |
+| Organiser contact email on the workshop page | **Built 2026-12-01** (optional field, pre-filled with the organiser's email). |
+| Canvas integration (a Workshop Connect+ tab in each course, via LTI 1.3, with university single sign-on) | Technically moderate; mainly needs university IT approval, data-protection review and coordination. |

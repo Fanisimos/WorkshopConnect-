@@ -2,15 +2,24 @@
 
 import { redirect } from "next/navigation";
 
-import { homePathFor, safeNextPath } from "@/lib/auth";
+import { getCurrentUser, homePathFor, safeNextPath } from "@/lib/auth";
+import { env } from "@/lib/env";
 import { fieldErrorsFrom, formValues, type FormState } from "@/lib/forms";
 import { createClient } from "@/lib/supabase/server";
 
-import { signInSchema, signUpSchema } from "./schema";
+import { forgotPasswordSchema, resetPasswordSchema, signInSchema, signUpSchema } from "./schema";
+
+type AuthError = { code?: string; status?: number; name?: string } | null | undefined;
+
+/** Supabase couldn't be reached at all (e.g. the free-tier project is paused). */
+function isUnreachable(error: AuthError): boolean {
+  return Boolean(error && (error.status === 0 || error.name === "AuthRetryableFetchError"));
+}
 
 /** Turn Supabase Auth errors into safe, helpful messages (no internal detail). */
-function authErrorMessage(code: string | undefined): string {
-  switch (code) {
+function authErrorMessage(error: AuthError): string {
+  if (isUnreachable(error)) return "We can't reach the login service right now. Please try again in a minute.";
+  switch (error?.code) {
     case "invalid_credentials":
       return "Email or password is incorrect.";
     case "user_already_exists":
@@ -23,6 +32,8 @@ function authErrorMessage(code: string | undefined): string {
       return "Too many attempts. Please wait a minute and try again.";
     case "email_not_confirmed":
       return "Please confirm your email address before logging in.";
+    case "same_password":
+      return "Choose a password that's different from your current one.";
     default:
       return "Something went wrong. Please try again.";
   }
@@ -39,7 +50,7 @@ export async function signIn(_prev: FormState, formData: FormData): Promise<Form
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signInWithPassword(parsed.data);
   if (error || !data.user) {
-    return { message: authErrorMessage(error?.code), values };
+    return { message: authErrorMessage(error), values };
   }
 
   const { data: profile } = await supabase
@@ -68,7 +79,7 @@ export async function signUp(_prev: FormState, formData: FormData): Promise<Form
     options: { data: { full_name: parsed.data.fullName } },
   });
   if (error) {
-    return { message: authErrorMessage(error.code), values };
+    return { message: authErrorMessage(error), values };
   }
 
   if (!data.session) {
@@ -80,6 +91,40 @@ export async function signUp(_prev: FormState, formData: FormData): Promise<Form
   }
 
   redirect(safeNextPath(raw.next) ?? "/dashboard");
+}
+
+export async function requestPasswordReset(_prev: FormState, formData: FormData): Promise<FormState> {
+  const raw = formValues(formData);
+  const values = { email: raw.email ?? "" };
+  const parsed = forgotPasswordSchema.safeParse(raw);
+  if (!parsed.success) {
+    return { fieldErrors: fieldErrorsFrom(parsed.error), values };
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase.auth.resetPasswordForEmail(parsed.data.email, {
+    redirectTo: `${env.siteUrl}/auth/confirm?next=/reset-password`,
+  });
+  // Report outages and rate limits, but otherwise give the same answer whether
+  // or not the account exists, so nobody can find out which emails are registered.
+  if (error && (isUnreachable(error) || error.code?.startsWith("over_"))) {
+    return { message: authErrorMessage(error), values };
+  }
+  return { ok: true, message: "If an account exists for that email, we've sent a link to reset your password." };
+}
+
+export async function updatePassword(_prev: FormState, formData: FormData): Promise<FormState> {
+  const user = await getCurrentUser();
+  if (!user) redirect("/login");
+  const parsed = resetPasswordSchema.safeParse(formValues(formData));
+  if (!parsed.success) {
+    return { fieldErrors: fieldErrorsFrom(parsed.error) }; // never echo passwords back
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase.auth.updateUser({ password: parsed.data.password });
+  if (error) return { message: authErrorMessage(error) };
+  return { ok: true, message: "Your password has been changed." };
 }
 
 export async function signOut(): Promise<void> {

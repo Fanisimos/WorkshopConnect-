@@ -1,4 +1,5 @@
 import { Brand } from "@/components/brand";
+import { SupportLink } from "@/components/layout/support-link";
 
 export default function AuthLayout({ children }: LayoutProps<"/">) {
   return (
@@ -9,6 +10,7 @@ export default function AuthLayout({ children }: LayoutProps<"/">) {
       <div className="w-full max-w-md rounded-2xl border border-line bg-surface p-6 shadow-sm sm:p-8">
         {children}
       </div>
+      <SupportLink className="mt-6 text-center text-xs text-ink-muted" />
     </main>
   );
 }

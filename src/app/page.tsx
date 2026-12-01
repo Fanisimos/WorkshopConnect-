@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { Brand } from "@/components/brand";
 import { ButtonLink } from "@/components/ui/button";
 import { getCurrentUser, homePathFor } from "@/lib/auth";
+import { SupportLink } from "@/components/layout/support-link";
 
 const steps = [
   {
@@ -71,6 +72,7 @@ export default async function HomePage() {
 
       <footer className="border-t border-line py-6 text-center text-xs text-ink-muted">
         Workshop Connect+ · Kingston University coursework prototype
+        <SupportLink className="mt-1" />
       </footer>
     </div>
   );

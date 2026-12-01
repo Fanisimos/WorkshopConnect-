@@ -304,6 +304,7 @@ export type Database = {
       }
       workshops: {
         Row: {
+          contact_email: string | null
           created_at: string
           description: string
           ends_at: string
@@ -317,6 +318,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          contact_email?: string | null
           created_at?: string
           description?: string
           ends_at: string
@@ -330,6 +332,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          contact_email?: string | null
           created_at?: string
           description?: string
           ends_at?: string

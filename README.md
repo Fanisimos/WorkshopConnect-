@@ -13,10 +13,10 @@ Kingston University · Professional Environments 2 · "Skills Workshop Nurture" 
 
 | Students | Organisers |
 |---|---|
-| Register, log in, log out | Log in (accounts are promoted by an admin) |
-| Browse upcoming and past workshops | Create, edit, publish, complete, cancel workshops; delete drafts |
+| Register, log in, log out, reset a forgotten password | Log in (accounts are promoted by an admin) |
+| Browse upcoming and past workshops; see who to contact | Create, edit, publish, complete, cancel workshops; delete drafts |
 | Check in by scanning a QR code (duplicates rejected) | Show/download the check-in QR code; view attendance |
-| Rate a workshop 1–5 with a comment | See average rating, distribution and comments (without names) |
+| Rate a workshop 1–5 with a comment | See average rating, distribution and comments (without names); hide off-topic comments |
 | Learning Pulse: confidence before (retrospective) and now, plus a support topic | See average before / now / change and learning needs grouped by topic |
 | Request extra resources and track status | Manage requests: pending → in progress → fulfilled, with a link and/or note |
 | See shared resources and "resources for topics you asked about" | Share resources; one step to fulfil all open requests on a topic |
@@ -48,6 +48,7 @@ cp .env.example .env.local   # then fill in the values (see below)
 |---|---|
 | `NEXT_PUBLIC_SUPABASE_URL` | Supabase → Project Settings → Data API → Project URL (no `/rest/v1` suffix) |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase → Project Settings → API Keys → publishable key (or legacy anon key) |
+| `NEXT_PUBLIC_SUPPORT_EMAIL` | Optional. Shown in the footer as "Need help? Email …". Leave empty to hide |
 | `NEXT_PUBLIC_SITE_URL` | Base URL encoded in QR codes, e.g. your deployed URL. Defaults to the host's URL on Netlify/Vercel, else `http://localhost:3000` |
 
 Both Supabase values are safe in the browser: data access is enforced by Row Level Security. **Never** put the service-role/secret key in any `NEXT_PUBLIC_` variable. The app does not use it at all.
@@ -71,7 +72,15 @@ In Supabase → **Authentication → Sign In / Providers → Email**, turn **Con
 npm run dev        # http://localhost:3000
 ```
 
-### 5. Create an organiser
+### 5. Password reset emails (Supabase dashboard)
+
+- **Authentication → URL Configuration → Redirect URLs:** add `https://<your-site>/**` (and `http://localhost:3000/**` for local development). Without this, reset links go to the Site URL instead.
+- **Recommended, Authentication → Email Templates → Reset password:** change the link to
+  `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery&next=/reset-password`
+  so the link works on any device. With the default template it only works in the browser that requested it.
+- Supabase's built-in email sends only a few emails per hour; use a custom SMTP provider for real use.
+
+### 6. Create an organiser
 
 Everyone registers as a student. To make someone an organiser, register them normally, then run in the Supabase **SQL Editor**:
 

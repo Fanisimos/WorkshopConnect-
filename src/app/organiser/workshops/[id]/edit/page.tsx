@@ -34,6 +34,7 @@ export default async function EditWorkshopPage({ params }: PageProps<"/organiser
             startTime: start.time,
             endTime: end.time,
             location: workshop.location,
+            contactEmail: workshop.contact_email ?? "",
             focusTopics: workshop.focus_topics.join(", "),
           }}
         />

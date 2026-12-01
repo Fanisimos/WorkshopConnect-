@@ -49,6 +49,7 @@ export default async function StudentWorkshopPage({ params }: PageProps<"/worksh
           endsAt={workshop.ends_at}
           location={workshop.location}
           host={workshop.organiser?.full_name}
+          contactEmail={workshop.contact_email}
         />
       </div>
 

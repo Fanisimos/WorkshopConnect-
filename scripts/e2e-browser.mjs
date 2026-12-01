@@ -51,6 +51,23 @@ async function loginAs(email, password, expectPath) {
 }
 
 try {
+  // ------------------------------------------------------------ password reset (no real emails are sent)
+  {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    const anon = await context.newPage();
+    await anon.goto(`${BASE}/login`);
+    await anon.getByRole("link", { name: "Forgot password?" }).click();
+    await anon.waitForURL(/\/forgot-password$/);
+    await anon.getByRole("button", { name: "Send reset link" }).click();
+    await anon.getByText("Enter a valid email address.").waitFor();
+    ok(true, "login links to 'Forgot password?', which validates the email");
+    await anon.goto(`${BASE}/forgot-password?error=link`);
+    ok(await anon.getByText("That link has expired or was already used").isVisible(), "an expired reset link explains what to do");
+    await anon.goto(`${BASE}/reset-password`);
+    ok(new URL(anon.url()).pathname === "/login", "choosing a new password requires the session from the email link");
+    await context.close();
+  }
+
   // ------------------------------------------------------------ organiser
   const org = await loginAs(ORG_EMAIL, ORG_PASSWORD, "/");
   if (!new URL(org.url()).pathname.startsWith("/organiser")) {
@@ -94,6 +111,17 @@ try {
   const stu = await loginAs(SMOKE_EMAIL, SMOKE_PASSWORD, "/dashboard");
   ok(true, "student logs in through the login form and lands on /dashboard");
 
+  await stu.goto(`${BASE}/reset-password`);
+  await stu.getByLabel("New password").fill("one-password-1");
+  await stu.getByLabel("Confirm new password").fill("another-password-2");
+  await stu.getByRole("button", { name: "Save new password" }).click();
+  await stu.getByText("The passwords don't match.").waitFor();
+  await stu.getByLabel("New password").fill(SMOKE_PASSWORD);
+  await stu.getByLabel("Confirm new password").fill(SMOKE_PASSWORD);
+  await stu.getByRole("button", { name: "Save new password" }).click();
+  await stu.getByText("Choose a password that's different from your current one.").waitFor();
+  ok(true, "new-password form checks the passwords match and reaches Supabase (same password rejected, nothing changed)");
+
   await stu.goto(`${BASE}/organiser/workshops/${workshopId}/insights`);
   ok(new URL(stu.url()).pathname === "/dashboard", "student opening an organiser page is sent to their dashboard");
 
@@ -104,6 +132,10 @@ try {
   ok(await stu.getByRole("heading", { name: "Already checked in" }).isVisible(), "scanning again says 'Already checked in'");
 
   await stu.goto(`${BASE}/workshops/${workshopId}`);
+  ok(
+    (await stu.getByRole("link", { name: ORG_EMAIL.toLowerCase() }).getAttribute("href")) === `mailto:${ORG_EMAIL.toLowerCase()}`,
+    "workshop page shows the organiser's contact email (pre-filled on the form)",
+  );
   await stu.getByRole("link", { name: "Give feedback" }).click();
   await stu.waitForURL(/\/feedback$/);
 

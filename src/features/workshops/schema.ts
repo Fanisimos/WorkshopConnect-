@@ -38,6 +38,13 @@ export const workshopFormSchema = z
     startTime: z.string().regex(TIME, "Choose a start time."),
     endTime: z.string().regex(TIME, "Choose an end time."),
     location: z.string().trim().min(2, "Enter a location.").max(120, "Location must be 120 characters or fewer."),
+    // Optional; shown to students so they know who to ask.
+    contactEmail: z
+      .string()
+      .trim()
+      .toLowerCase()
+      .default("")
+      .refine((v) => v === "" || z.email().max(254).safeParse(v).success, "Enter a valid email address, or leave it empty."),
     focusTopics: z
       .string()
       .default("")
@@ -65,6 +72,7 @@ export const workshopFormSchema = z
       title: form.title,
       description: form.description,
       location: form.location,
+      contact_email: form.contactEmail || null,
       focus_topics: form.focusTopics,
       starts_at: startsAt,
       ends_at: endsAt,

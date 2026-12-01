@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 
 import { Brand } from "@/components/brand";
 import { NavLinks, type NavItem } from "@/components/layout/nav-links";
+import { SupportLink } from "@/components/layout/support-link";
 import { signOut } from "@/features/auth/actions";
 import type { CurrentUser } from "@/lib/auth";
 
@@ -32,6 +33,9 @@ export function AppShell({ user, nav, children }: { user: CurrentUser; nav: NavI
       <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:py-8">
         {children}
       </main>
+      <footer className="border-t border-line">
+        <SupportLink className="mx-auto max-w-6xl px-4 py-4 text-center text-xs text-ink-muted" />
+      </footer>
     </div>
   );
 }

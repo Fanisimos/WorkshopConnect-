@@ -83,6 +83,13 @@ const PinIcon = (
     <circle cx="12" cy="10" r="2.5" />
   </svg>
 );
+const MailIcon = (
+  <svg {...iconProps}>
+    <rect x="3" y="5" width="18" height="14" rx="2" />
+    <path d="m3 7 9 6 9-6" />
+  </svg>
+);
+
 const PersonIcon = (
   <svg {...iconProps}>
     <circle cx="12" cy="8" r="4" />
@@ -96,11 +103,13 @@ export function WorkshopMeta({
   endsAt,
   location,
   host,
+  contactEmail,
 }: {
   startsAt: string;
   endsAt: string;
   location: string;
   host?: string | null;
+  contactEmail?: string | null;
 }) {
   return (
     <div className="space-y-1.5">
@@ -109,6 +118,14 @@ export function WorkshopMeta({
       </MetaRow>
       <MetaRow icon={PinIcon}>{location}</MetaRow>
       {host && <MetaRow icon={PersonIcon}>Hosted by {host}</MetaRow>}
+      {contactEmail && (
+        <MetaRow icon={MailIcon}>
+          Questions?{" "}
+          <a href={`mailto:${contactEmail}`} className="font-medium text-brand-700 hover:underline">
+            {contactEmail}
+          </a>
+        </MetaRow>
+      )}
     </div>
   );
 }

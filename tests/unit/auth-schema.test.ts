@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { signInSchema, signUpSchema } from "@/features/auth/schema";
+import { forgotPasswordSchema, resetPasswordSchema, signInSchema, signUpSchema } from "@/features/auth/schema";
 
 describe("signUpSchema", () => {
   const valid = { fullName: "Sam Patel", email: "Sam.Patel@Example.ac.uk ", password: "correct-horse" };
@@ -31,5 +31,29 @@ describe("signUpSchema", () => {
 describe("signInSchema", () => {
   it("requires a password", () => {
     expect(signInSchema.safeParse({ email: "a@b.co", password: "" }).success).toBe(false);
+  });
+});
+
+describe("password reset schemas", () => {
+  it("normalises the email for a reset request", () => {
+    expect(forgotPasswordSchema.parse({ email: " Sam@Example.ac.uk " }).email).toBe("sam@example.ac.uk");
+  });
+
+  it("rejects an invalid reset email", () => {
+    expect(forgotPasswordSchema.safeParse({ email: "not-an-email" }).success).toBe(false);
+  });
+
+  it("accepts a new password typed twice", () => {
+    expect(resetPasswordSchema.safeParse({ password: "new-password-1", confirmPassword: "new-password-1" }).success).toBe(true);
+  });
+
+  it("flags mismatched passwords on the confirm field", () => {
+    const result = resetPasswordSchema.safeParse({ password: "new-password-1", confirmPassword: "new-password-2" });
+    expect(result.success).toBe(false);
+    expect(result.error?.issues[0]?.path).toEqual(["confirmPassword"]);
+  });
+
+  it("applies the same length rule as sign-up", () => {
+    expect(resetPasswordSchema.safeParse({ password: "short", confirmPassword: "short" }).success).toBe(false);
   });
 });

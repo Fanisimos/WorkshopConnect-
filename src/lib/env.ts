@@ -24,4 +24,6 @@ export const env = {
     (process.env.VERCEL_PROJECT_PRODUCTION_URL && `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`) ||
     "http://localhost:3000"
   ).replace(/\/+$/, ""),
+  // Optional: shown as "Need help?" in the footer when set.
+  supportEmail: process.env.NEXT_PUBLIC_SUPPORT_EMAIL?.trim() || null,
 };

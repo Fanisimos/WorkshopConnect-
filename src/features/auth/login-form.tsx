@@ -28,6 +28,11 @@ export function LoginForm({ next }: { next?: string }) {
       <Field id="password" label="Password" errors={state.fieldErrors?.password}>
         {(aria) => <Input {...aria} name="password" type="password" autoComplete="current-password" required />}
       </Field>
+      <p className="-mt-3 text-right text-sm">
+        <Link href="/forgot-password" className="font-medium text-brand-700 hover:underline">
+          Forgot password?
+        </Link>
+      </p>
 
       <SubmitButton className="w-full" size="lg" pendingText="Logging in…">
         Log in

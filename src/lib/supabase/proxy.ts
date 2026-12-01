@@ -5,7 +5,7 @@ import type { Database } from "@/lib/database.types";
 import { env } from "@/lib/env";
 
 // Pages anyone can open without logging in.
-const PUBLIC_PATHS = ["/", "/login", "/register"];
+const PUBLIC_PATHS = ["/", "/login", "/register", "/forgot-password", "/auth/confirm"];
 
 /**
  * Runs before every page request:

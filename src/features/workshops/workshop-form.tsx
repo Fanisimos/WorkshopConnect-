@@ -17,6 +17,7 @@ export type WorkshopFormDefaults = {
   startTime: string;
   endTime: string;
   location: string;
+  contactEmail: string;
   focusTopics: string;
 };
 
@@ -63,6 +64,16 @@ export function WorkshopForm({ action, mode, defaults, cancelHref }: Props) {
 
       <Field id="location" label="Location" errors={err.location}>
         {(aria) => <Input {...aria} name="location" required maxLength={120} defaultValue={v.location} placeholder="e.g. Penrhyn Road, Room JG2003" />}
+      </Field>
+
+      <Field
+        id="contactEmail"
+        label="Contact email for students"
+        optional
+        errors={err.contactEmail}
+        hint="Shown on the workshop page so students know who to ask. Leave empty to hide it."
+      >
+        {(aria) => <Input {...aria} name="contactEmail" type="email" autoComplete="email" maxLength={254} defaultValue={v.contactEmail} />}
       </Field>
 
       <Field

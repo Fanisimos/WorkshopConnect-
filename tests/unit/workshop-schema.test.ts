@@ -29,6 +29,21 @@ describe("parseFocusTopics", () => {
 });
 
 describe("workshopFormSchema", () => {
+  it("stores an empty contact email as null", () => {
+    expect(workshopFormSchema.parse(validForm).contact_email).toBeNull();
+  });
+
+  it("normalises a contact email", () => {
+    expect(workshopFormSchema.parse({ ...validForm, contactEmail: " Dr.Ellis@Kingston.ac.uk " }).contact_email).toBe(
+      "dr.ellis@kingston.ac.uk",
+    );
+  });
+
+  it("rejects an invalid contact email", () => {
+    const result = workshopFormSchema.safeParse({ ...validForm, contactEmail: "ellis at kingston" });
+    expect(result.error?.issues[0]?.path).toEqual(["contactEmail"]);
+  });
+
   it("converts UK local times to UTC database columns", () => {
     const out = workshopFormSchema.parse(validForm);
     expect(out).toMatchObject({

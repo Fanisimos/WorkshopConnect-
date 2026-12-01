@@ -408,6 +408,24 @@ select tests.ok(
 reset role;
 
 -- =====================================================================
+-- Workshop contact email (migration 20261201120000)
+-- =====================================================================
+select tests.become('01000000-0000-0000-0000-000000000001');
+select tests.ok(tests.affected($$update public.workshops set contact_email = 'org.one@example.test'
+  where id = '11111111-0000-0000-0000-000000000001'$$) = 1,
+  'organiser can set a contact email on their workshop');
+select tests.throws($$update public.workshops set contact_email = 'not an email'
+  where id = '11111111-0000-0000-0000-000000000001'$$,
+  '23514', 'an invalid contact email is rejected');
+reset role;
+select tests.become('a0000000-0000-0000-0000-00000000000a');
+select tests.ok((select contact_email from public.workshops where id = '11111111-0000-0000-0000-000000000001') = 'org.one@example.test',
+  'student sees the contact email on a published workshop');
+select tests.ok(tests.affected($$update public.workshops set contact_email = 'spoof@example.test'$$) = 0,
+  'student cannot change a contact email');
+reset role;
+
+-- =====================================================================
 -- Hiding feedback comments (migration 20261112120000)
 -- =====================================================================
 select tests.become('a0000000-0000-0000-0000-00000000000a');
