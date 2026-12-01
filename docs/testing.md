@@ -7,7 +7,7 @@ Four layers, from fastest to most realistic. Results below are only those that a
 | Unit | `npm test` | Validation schemas, redirect guard, UK time conversion, check-in result parsing, status transitions, insight calculations | nothing |
 | Database permissions | `npm run test:db` | Every migration applied to a throwaway Postgres; RLS, grants, constraints, `check_in()`, provisioning, as real `anon` / student / organiser roles | local Postgres 15+ |
 | Live smoke | `npm run test:live -- <url>` | Real Supabase project + running app: role rules via the public API, page access and redirects, full QR check-in flow | `.env.test.local` |
-| Browser end-to-end | `npm run test:e2e -- <url>` | Both journeys through the real UI in Chrome: login forms, create/publish workshop, QR, check-in, feedback, Learning Pulse, requests, insights, share-for-topic, fulfil, drafts | Chrome, promoted test organiser |
+| Browser end-to-end | `npm run test:e2e -- <url>` | Both journeys through the real UI in Chrome: login forms, create/publish workshop, QR, check-in, feedback, Learning Pulse, requests, insights, hide/show comments, share-for-topic, fulfil, drafts, forgot/reset password pages, workshop contact email | Chrome, promoted test organiser |
 
 ## Results log
 
@@ -20,6 +20,11 @@ Four layers, from fastest to most realistic. Results below are only those that a
 | 2026-11-10 | `npm run test:e2e` | localhost (dev server) | **28/28 checks passed** after the fixes listed below |
 | 2026-11-10 | `npm run test:e2e` | https://workshopconnectbravo11.netlify.app (commit 74f6ede) | **28/28 checks passed** |
 | 2026-11-10 | `npm run test:live` | https://workshopconnectbravo11.netlify.app (commit 74f6ede) | **26/26 checks passed** (student and organiser sections) |
+| 2026-12-01 | `npm test` | — | 85 tests passed |
+| 2026-12-01 | `npm run test:db` | local Postgres 16 | 101 checks passed (adds hide-comment and contact-email permissions) |
+| 2026-12-01 | `npm run test:e2e` | localhost (dev server) | **35/35 checks passed** after the two script fixes listed below |
+| 2026-12-01 | `npm run test:e2e` | https://workshopconnectbravo11.netlify.app (commit 832335d) | **35/35 checks passed** |
+| 2026-12-01 | `npm run test:live` | https://workshopconnectbravo11.netlify.app (commit 832335d) | **all checks passed** (25 `ok` lines) |
 
 Issues found by the first end-to-end runs (2026-11-10):
 - **Script bug:** the login helper treated `/login` itself as "landed", so it reported the organiser as not promoted. Fixed in the script.
@@ -27,6 +32,12 @@ Issues found by the first end-to-end runs (2026-11-10):
 - **App bug (UX):** after fulfilling a request, the card moved into the collapsed "Fulfilled" list with no confirmation. The organiser now returns to the same page with a "Request fulfilled" banner.
 - **App bug (layout):** the Learning needs table's "Share" link was cut off at 390px width. Tightened for phones.
 - **Script robustness:** each run's workshop title is now unique, and student checks are scoped to that run's workshop (earlier runs leave data behind).
+
+Issues found by the 2026-12-01 runs (both in the test script; the app was unchanged):
+- The label "New password" also matched "Confirm new password"; the script now matches it exactly.
+- The draft-delete check ran before the page had changed and saw the old draft page; it now waits for the title to disappear.
+
+Not covered automatically: a real reset email. The tests stop before Supabase sends one (the same-password check proves the form reaches Supabase without changing anything).
 
 Corrections made while writing tests (code unchanged unless stated):
 - Two expectations in the first database-test draft were wrong: a rating-range test used a non-attendee, so RLS rejected it before the CHECK constraint; and a student updating a request status is filtered to 0 rows by RLS rather than raising an error. The tests were corrected; the schema was not changed.
@@ -46,19 +57,19 @@ Corrections made while writing tests (code unchanged unless stated):
 Observations:
 - Check-in worked first time on real devices, which was the riskiest step of the loop.
 - Half of those who checked in left feedback. Nothing in the app reminds students to give feedback after they leave the session (no notifications by design; see [limitations](limitations.md)), so asking the group in the room matters.
-- Free-text comments can be off-topic. Organisers see them without names and cannot hide them. Hiding or flagging comments is a possible improvement; it is not built.
+- Free-text comments can be off-topic. Organisers see them without names. **Follow-up:** organisers can now hide a comment from their insights (built after the trial; the rating still counts).
 - Learning Pulse: 2 of 4 completed it, the same rate as feedback. The confidence results are self-reported feelings, not evidence of learning.
 - Four people is far too few to draw conclusions about ratings or confidence change.
 
 ## Database permission checks (`tests/db/rls.test.sql`)
 
-Highlights of the 91 checks:
+Highlights of the 101 checks:
 
 - **Roles:** sign-up always creates a student even if metadata says organiser; students can't change their role, insert profiles, or call `promote_to_organiser`; anonymous users can't read any table or call `check_in`.
 - **Workshops:** students see published workshops only, can't create/edit/delete; organisers can't create on behalf of another organiser or edit another organiser's workshop; published workshops and workshops with attendance can't be deleted.
 - **QR & attendance:** students can't read tokens or insert attendance directly; `check_in()` records the authenticated student, returns `already_checked_in` on repeat, `invalid` for unknown tokens, `closed` outside the window or for drafts, `not_student` for organisers; the UNIQUE constraint rejects duplicates even bypassing the function.
 - **Feedback & Learning Pulse:** attendees only; `student_id` comes from the session and can't be supplied; one per student per workshop; no edits; 1–5 ranges; `confidence_change = after - before`.
-- **Requests & resources:** students' requests always start `pending`; students can't set or change status or edit text; organisers can't rewrite the student's text; fulfilled requires a resource or note; resources must be https and belong to the same workshop; a resource used to fulfil a request can't be deleted.
+- **Requests & resources:** students' requests always start `pending`; students can't set or change status or edit text; organisers can't rewrite the student's text; fulfilled requires a resource or note; resources must be https and belong to the same workshop; a resource used to fulfil a request can't be deleted; organisers can hide comments only on their own workshops and can't change ratings or comment text.
 - **Privacy:** students can't see each other's attendance, feedback, pulse, requests or profiles; organisers see only students linked to their own workshops; a second organiser sees none of the first organiser's student data.
 
 ## Manual acceptance tests

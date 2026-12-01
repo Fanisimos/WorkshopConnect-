@@ -13,6 +13,8 @@ Tool: Claude Code (Claude Opus 5.5), used as a pair programmer. The developer re
 | 2026-11-10 | Engagement + Learning Pulse (Days 4–5) | Feedback, Pulse, requests, resources, insights, follow-up loop, dashboards, browser e2e script | Built while the developer was away; reviewed on return |
 | 2026-11-10 | Documentation | README, architecture, database/ERD, testing, limitations, demo script, cleanup SQL | To review for accuracy before submission |
 | 2026-11-10 | End-to-end testing | Ran the browser e2e suite; fixed a script bug (login wait), two missing confirmations (feedback/Pulse saved, request fulfilled) and a mobile table overflow; documented organiser demotion | Promoted the test organiser account; demoted a spare organiser account; ran the test-data cleanup |
+| 2026-11-12 | Hide comments | Organiser hide/show for feedback comments (migration, RLS, tests), after the trial's off-topic comment | Ran the real-user trial; approved the feature |
+| 2026-12-01 | Student Q&A ideas | Password reset, workshop contact email, optional support email, clearer "service unreachable" login error; recorded other ideas as roadmap; ran e2e locally and on Netlify (35/35) | Collected the questions; chose what to build; applied the migrations; set Supabase redirect URLs |
 
 ## Key prompts
 - Initial brief: full project specification (scope, stack, security rules, timeline): "Start with the architecture proposal."

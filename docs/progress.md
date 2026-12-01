@@ -22,6 +22,9 @@ Evidence refers to [testing.md](testing.md).
 | Organiser insights: response count, average before / now / change, learning needs by topic, outstanding requests | ✅ | `tests/unit/insights.test.ts`, `test:e2e` |
 | Close the loop: share a resource for a topic and fulfil matching open requests in one step | ✅ | `test:e2e` |
 | Student: resources for topics they asked about; engagement history | ✅ | `test:e2e` |
+| Organisers hide off-topic comments (from the real-user trial) | ✅ | `test:db`, `test:e2e` on Netlify (2026-12-01) |
+| Password reset (from the student Q&A) | 🟡 | pages and errors covered by `test:e2e` on Netlify; a real reset email not yet tried |
+| Workshop contact email; optional support email in the footer (from the student Q&A) | ✅ / 🟡 | contact email: `test:db`, `test:e2e`; support email shows only once `NEXT_PUBLIC_SUPPORT_EMAIL` is set (not set yet) |
 
 ## Deliverables
 
@@ -46,4 +49,6 @@ Evidence refers to [testing.md](testing.md).
 | 3 | Supabase CLI v2.84 hangs without the DB password | none: `scripts/with-db-password.sh` prompts for it | optional CLI upgrade |
 | 4 | Project lives in iCloud-synced Desktop; iCloud created duplicate `* 2.ts` files in `.next/` | broke type-check once | move project out of Desktop (developer's decision) |
 | 5 | Netlify `NEXT_PUBLIC_SITE_URL` was localhost | QR pointed to localhost | developer to set it; app now falls back to Netlify's own URL |
+| 7 | Supabase only allows editing email templates with custom SMTP | reset link works only in the browser that requested it | accepted for the pilot; see limitations |
+| 8 | Free-tier Supabase pauses after inactivity | login fails until restored (now shows a clear "can't reach the login service" message) | restore in the dashboard; open the site before demos |
 | 6 | Test runs leave "[E2E test]" / "[Smoke test]" workshops | demo clutter | `scripts/cleanup-test-data.sql` before demos |
