@@ -44,3 +44,16 @@ Honest limits of the MVP, and what a production version would need.
 - End-to-end tests run against the shared Supabase project and leave "[E2E test]" / "[Smoke test]" workshops behind (marked completed). Use `scripts/cleanup-test-data.sql` before a demo.
 - Supabase free-tier projects pause after a period of inactivity; open the dashboard before a demo.
 - The Supabase CLI (v2.84) needs the database password supplied (`npm run db:push` prompts for it), and direct database connections are blocked on some university networks.
+
+## Ideas from user feedback (not built)
+
+From a presentation and Q&A with a student group on 2026-12-01. Recorded as the group raised them; none are implemented.
+
+| Idea | Notes |
+|---|---|
+| Password reset | Supabase supports it ("Forgot password?" → email link). Highest priority. |
+| Engagement check: 2–3 short questions after a workshop | Shows students engaged with the content; still not proof of attendance. |
+| Location check at check-in (e.g. within 500 m of the venue) | Stronger evidence of presence than a QR code alone; needs location permission; indoor GPS is imprecise. |
+| Attendance ranking / brackets per student | Data already exists; brackets (e.g. 1–2, 3–5, 6+ workshops) to be decided. |
+| Support contact email | Small addition (e.g. footer link). |
+| Organiser contact email on the workshop page | Students currently see the organiser's name only. |
