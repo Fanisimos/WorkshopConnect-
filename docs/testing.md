@@ -25,6 +25,7 @@ Four layers, from fastest to most realistic. Results below are only those that a
 | 2026-12-01 | `npm run test:e2e` | localhost (dev server) | **35/35 checks passed** after the two script fixes listed below |
 | 2026-12-01 | `npm run test:e2e` | https://workshopconnectbravo11.netlify.app (commit 832335d) | **35/35 checks passed** |
 | 2026-12-01 | `npm run test:live` | https://workshopconnectbravo11.netlify.app (commit 832335d) | **all checks passed** (25 `ok` lines) |
+| 2026-12-01 | `npm run test:e2e` + `npm run test:live` | https://workshopconnectbravo11.netlify.app (commit 8285376, dark cyan restyle and animations) | **35/35 e2e checks passed**; live smoke passed |
 
 Issues found by the first end-to-end runs (2026-11-10):
 - **Script bug:** the login helper treated `/login` itself as "landed", so it reported the organiser as not promoted. Fixed in the script.
