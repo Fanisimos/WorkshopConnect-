@@ -8,18 +8,16 @@
 -- responses, requests and resources. Nothing else is touched.
 -- Optionally (bottom) deletes the two test accounts.
 -- =====================================================================
+-- No temp table: the Supabase SQL Editor may run each statement separately,
+-- which drops an "on commit drop" temp table straight away.
 begin;
 
-create temp table test_workshops on commit drop as
-  select id from public.workshops
-  where title like '[E2E test]%' or title like '[Smoke test]%';
-
-delete from public.resource_requests        where workshop_id in (select id from test_workshops);
-delete from public.learning_pulse_responses where workshop_id in (select id from test_workshops);
-delete from public.feedback                 where workshop_id in (select id from test_workshops);
-delete from public.attendance               where workshop_id in (select id from test_workshops);
-delete from public.resources                where workshop_id in (select id from test_workshops);
-delete from public.workshops                where id          in (select id from test_workshops);
+delete from public.resource_requests        where workshop_id in (select id from public.workshops where title like '[E2E test]%' or title like '[Smoke test]%');
+delete from public.learning_pulse_responses where workshop_id in (select id from public.workshops where title like '[E2E test]%' or title like '[Smoke test]%');
+delete from public.feedback                 where workshop_id in (select id from public.workshops where title like '[E2E test]%' or title like '[Smoke test]%');
+delete from public.attendance               where workshop_id in (select id from public.workshops where title like '[E2E test]%' or title like '[Smoke test]%');
+delete from public.resources                where workshop_id in (select id from public.workshops where title like '[E2E test]%' or title like '[Smoke test]%');
+delete from public.workshops                where title like '[E2E test]%' or title like '[Smoke test]%';
 
 -- Optional: also remove the test accounts (cascades to their remaining rows).
 -- delete from auth.users where email in ('xspot1995+wcstudent@hotmail.com', 'xspot1995+wcorganiser@hotmail.com');
