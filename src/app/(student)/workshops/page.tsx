@@ -50,7 +50,7 @@ function WorkshopGrid({ workshops }: { workshops: Array<VisibleWorkshop & { phas
     <ul className="grid gap-3 md:grid-cols-2">
       {workshops.map((w) => (
         <li key={w.id}>
-          <Card className="relative h-full space-y-3 p-4 transition-shadow hover:shadow-md sm:p-5">
+          <Card className="relative h-full space-y-3 p-4 transition-[box-shadow,border-color,transform] duration-150 hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-md motion-reduce:transform-none sm:p-5">
             <div className="flex items-start justify-between gap-3">
               <h3 className="font-semibold text-ink">
                 <Link href={`/workshops/${w.id}`} className="after:absolute after:inset-0">

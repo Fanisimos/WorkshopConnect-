@@ -31,7 +31,7 @@ export default async function OrganiserWorkshopsPage() {
         <ul className="grid gap-3">
           {workshops.map((w) => (
             <li key={w.id}>
-              <Card className="relative p-4 transition-shadow hover:shadow-md sm:p-5">
+              <Card className="relative p-4 transition-[box-shadow,border-color,transform] duration-150 hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-md motion-reduce:transform-none sm:p-5">
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                   <div className="space-y-2">
                     <div className="flex flex-wrap items-center gap-2">

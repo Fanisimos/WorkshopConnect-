@@ -9,15 +9,15 @@
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 
-  /* brand: deep indigo */
-  --color-brand-50: #eef2ff;
-  --color-brand-100: #e0e7ff;
-  --color-brand-200: #c7d2fe;
-  --color-brand-500: #6366f1;
-  --color-brand-600: #4f46e5;
-  --color-brand-700: #4338ca; /* primary actions: 7.4:1 on white */
-  --color-brand-800: #3730a3;
-  --color-brand-900: #312e81;
+  /* brand: dark cyan */
+  --color-brand-50: #ecfeff;
+  --color-brand-100: #cffafe;
+  --color-brand-200: #a5f3fc;
+  --color-brand-500: #0891b2; /* borders and chart marks only, not text */
+  --color-brand-600: #0e7490; /* focus rings: 5.4:1 on white */
+  --color-brand-700: #155e75; /* primary actions: 7.3:1 on white */
+  --color-brand-800: #164e63;
+  --color-brand-900: #083344;
 
   /* neutrals */
   --color-surface: #ffffff;
@@ -25,6 +25,49 @@
   --color-line: #e2e8f0;
   --color-ink: #0f172a;
   --color-ink-muted: #475569; /* 7.6:1 on white */
+}
+
+/*
+ * Motion: short, once-only, and only where something just happened
+ * (checked in, saved, fulfilled). Nothing loops or moves the layout.
+ * Everything is switched off for users who ask for reduced motion.
+ */
+@theme {
+  --animate-enter: wc-enter 220ms cubic-bezier(0.2, 0.7, 0.3, 1) both;
+  --animate-pop: wc-pop 360ms cubic-bezier(0.2, 0.9, 0.3, 1.15) both;
+  --animate-draw: wc-draw 420ms 180ms ease-out both;
+
+  @keyframes wc-enter {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+  }
+  @keyframes wc-pop {
+    from {
+      opacity: 0;
+      transform: scale(0.6);
+    }
+  }
+  /* for SVG paths with pathLength="1" */
+  @keyframes wc-draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 html {

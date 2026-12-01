@@ -124,9 +124,9 @@ function ResultCard({
   return (
     <section
       role={tone === "error" ? "alert" : "status"}
-      className="rounded-2xl border border-line bg-surface p-6 text-center shadow-sm sm:p-8"
+      className="animate-enter rounded-2xl border border-line bg-surface p-6 text-center shadow-sm sm:p-8"
     >
-      <div className={cn("mx-auto grid size-16 place-items-center rounded-full", TONES[tone])}>{icon}</div>
+      <div className={cn("mx-auto grid size-16 animate-pop place-items-center rounded-full", TONES[tone])}>{icon}</div>
       <h1 className="mt-4 text-xl font-semibold text-ink">{heading}</h1>
       {title && <p className="mt-1 font-medium text-brand-800">{title}</p>}
       <div className="mt-3 text-sm text-ink-muted">{children}</div>
@@ -146,7 +146,7 @@ const svg = {
 };
 const TickIcon = () => (
   <svg {...svg}>
-    <path d="M5 12.5 10 17 19 7" />
+    <path d="M5 12.5 10 17 19 7" pathLength={1} className="animate-draw [stroke-dasharray:1]" />
   </svg>
 );
 const CrossIcon = () => (

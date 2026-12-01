@@ -4,14 +4,15 @@
  * rounded data-end, square at the baseline, values printed as text (so the
  * chart doubles as its own table), native `title` tooltips on hover, and
  * colours validated for colour-blind separation and contrast:
- *   single series  → brand indigo #4338ca
- *   before / now   → cyan #0891b2 / indigo #4338ca (validated pair)
+ *   single series  → brand cyan #0891b2
+ *   before / now   → violet #6d28d9 / cyan #0891b2 (validated pair:
+ *                    CVD ΔE 16.7, normal-vision ΔE 25.9, both >= 3:1)
  */
 
 export const SERIES = {
-  single: "#4338ca",
-  before: "#0891b2",
-  after: "#4338ca",
+  single: "#0891b2",
+  before: "#6d28d9",
+  after: "#0891b2",
 } as const;
 
 type Bar = { label: string; value: number; hint?: string };

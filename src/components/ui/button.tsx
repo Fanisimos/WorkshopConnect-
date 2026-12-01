@@ -7,7 +7,9 @@ type Variant = "primary" | "secondary" | "ghost" | "danger";
 type Size = "sm" | "md" | "lg";
 
 const base =
-  "inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-colors " +
+  "inline-flex items-center justify-center gap-2 rounded-lg font-medium " +
+  "transition-[color,background-color,border-color,box-shadow,transform] duration-150 " +
+  "active:scale-[0.98] disabled:active:scale-100 motion-reduce:active:scale-100 " +
   "disabled:cursor-not-allowed disabled:opacity-60 whitespace-nowrap";
 
 const variants: Record<Variant, string> = {

@@ -45,7 +45,8 @@ export function ScaleInput({
             />
             <span
               className={cn(
-                "flex h-12 cursor-pointer items-center justify-center rounded-lg border bg-white text-base font-semibold text-ink transition-colors",
+                "flex h-12 cursor-pointer items-center justify-center rounded-lg border bg-white text-base font-semibold text-ink",
+                "transition-[color,background-color,border-color,transform] duration-150 active:scale-95 peer-checked:scale-105 motion-reduce:transform-none",
                 "hover:border-brand-500 peer-checked:border-brand-700 peer-checked:bg-brand-700 peer-checked:text-white",
                 "peer-focus-visible:ring-2 peer-focus-visible:ring-brand-600 peer-focus-visible:ring-offset-2",
                 errorId ? "border-red-600" : "border-line",

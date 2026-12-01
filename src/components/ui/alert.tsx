@@ -26,7 +26,7 @@ export function Alert({
   return (
     <div
       role={tone === "error" ? "alert" : "status"}
-      className={cn("rounded-lg border px-4 py-3 text-sm", tones[tone], className)}
+      className={cn("animate-enter rounded-lg border px-4 py-3 text-sm", tones[tone], className)}
     >
       {title && <p className="font-semibold">{title}</p>}
       {children && <div className={cn(title && "mt-1")}>{children}</div>}
