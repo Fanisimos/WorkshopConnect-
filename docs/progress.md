@@ -50,5 +50,5 @@ Evidence refers to [testing.md](testing.md).
 | 4 | Project lives in iCloud-synced Desktop; iCloud created duplicate `* 2.ts` files in `.next/` | broke type-check once | move project out of Desktop (developer's decision) |
 | 5 | Netlify `NEXT_PUBLIC_SITE_URL` was localhost | QR pointed to localhost | developer to set it; app now falls back to Netlify's own URL |
 | 7 | Supabase only allows editing email templates with custom SMTP | reset link works only in the browser that requested it | accepted for the pilot; see limitations |
-| 8 | Free-tier Supabase pauses after inactivity | login fails until restored (now shows a clear "can't reach the login service" message) | restore in the dashboard; open the site before demos |
+| 8 | Free-tier Supabase pauses after inactivity | login fails until restored (now shows a clear "can't reach the login service" message) | restore in the dashboard; `.github/workflows/keep-supabase-awake.yml` makes a database request twice a week (needs two repository secrets) |
 | 6 | Test runs leave "[E2E test]" / "[Smoke test]" workshops | demo clutter | `scripts/cleanup-test-data.sql` before demos |
