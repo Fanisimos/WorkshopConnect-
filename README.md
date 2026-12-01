@@ -75,9 +75,9 @@ npm run dev        # http://localhost:3000
 ### 5. Password reset emails (Supabase dashboard)
 
 - **Authentication → URL Configuration → Redirect URLs:** add `https://<your-site>/**` (and `http://localhost:3000/**` for local development). Without this, reset links go to the Site URL instead.
-- **Recommended, Authentication → Email Templates → Reset password:** change the link to
+- **Optional, Authentication → Email Templates → Reset password:** change the link to
   `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery&next=/reset-password`
-  so the link works on any device. With the default template it only works in the browser that requested it.
+  so the link works on any device. With the default template it only works in the browser that requested it. Supabase only allows template edits once custom SMTP is set up, so the deployed pilot uses the default template.
 - Supabase's built-in email sends only a few emails per hour; use a custom SMTP provider for real use.
 
 ### 6. Create an organiser

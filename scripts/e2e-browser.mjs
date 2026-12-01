@@ -112,11 +112,11 @@ try {
   ok(true, "student logs in through the login form and lands on /dashboard");
 
   await stu.goto(`${BASE}/reset-password`);
-  await stu.getByLabel("New password").fill("one-password-1");
+  await stu.getByLabel("New password", { exact: true }).fill("one-password-1");
   await stu.getByLabel("Confirm new password").fill("another-password-2");
   await stu.getByRole("button", { name: "Save new password" }).click();
   await stu.getByText("The passwords don't match.").waitFor();
-  await stu.getByLabel("New password").fill(SMOKE_PASSWORD);
+  await stu.getByLabel("New password", { exact: true }).fill(SMOKE_PASSWORD);
   await stu.getByLabel("Confirm new password").fill(SMOKE_PASSWORD);
   await stu.getByRole("button", { name: "Save new password" }).click();
   await stu.getByText("Choose a password that's different from your current one.").waitFor();
@@ -249,7 +249,10 @@ try {
   await org.waitForURL(/created=1/);
   await org.getByRole("button", { name: "Delete draft" }).click();
   await org.waitForURL((u) => u.pathname === "/organiser/workshops");
-  ok(!(await org.getByText("[E2E test] Draft to delete").isVisible()), "organiser saves a draft and deletes it");
+  // The URL can change before the list replaces the draft's page, so wait for the title to go.
+  const gone = await org.getByText("[E2E test] Draft to delete").first()
+    .waitFor({ state: "hidden", timeout: 10_000 }).then(() => true, () => false);
+  ok(gone, "organiser saves a draft and deletes it");
 
   await org.goto(`${BASE}/organiser/workshops/${workshopId}`);
   await org.getByRole("button", { name: "Mark as completed" }).click();

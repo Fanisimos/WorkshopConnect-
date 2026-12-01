@@ -20,7 +20,7 @@ Honest limits of the MVP, and what a production version would need.
 - **One role per account.** Someone who is both a student and an organiser needs two accounts.
 - **Email ownership is not verified**: email confirmation is turned off for demos because Supabase's built-in email is heavily rate-limited. Production would use a proper email provider and turn confirmation on.
 - Any email address can register; there is no restriction to a university domain.
-- Password reset emails come from Supabase's built-in email service, which sends only a few emails per hour per project. Fine for a pilot; production would use a proper email provider. With Supabase's default email template the reset link works only on the device where it was requested; changing the template (see README) removes that limit.
+- Password reset emails come from Supabase's built-in email service, which sends only a few emails per hour per project. Fine for a pilot; production would use a proper email provider. The pilot uses Supabase's default email template, so the reset link works only in the browser where it was requested; opened elsewhere, the app says the link has expired and offers a new one. Changing the template (see README) removes that limit, but Supabase requires custom SMTP before templates can be edited.
 - Organisers only see their own workshops. Shared team ownership is not supported.
 
 ## Privacy
