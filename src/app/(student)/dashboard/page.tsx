@@ -180,6 +180,12 @@ export default async function StudentDashboardPage() {
           </Card>
         )}
       </section>
+      <p className="mt-10 text-center text-sm text-ink-muted">
+        Run workshops yourself?{" "}
+        <Link href="/organiser-access" className="font-medium text-brand-700 hover:underline">
+          Request organiser access
+        </Link>
+      </p>
     </>
   );
 }

@@ -108,6 +108,7 @@ erDiagram
 | `resources` + `resource_requests.resource_id`, `organiser_note`, `fulfilled_at`, `topic` | Sharing resources and fulfilling requests |
 | `feedback.comment_hidden` (added 2026-11-12) | Organisers hide off-topic comments; added after the first real-user trial |
 | `workshops.contact_email` (added 2026-12-01) | Students can see who to ask; requested by the student group |
+| `organiser_access_requests` (added 2026-12-02) | Staff who signed up as students ask for organiser access; one row per user, `status` pending / approved / declined, decided by an admin only |
 
 ## Constraints and integrity
 
@@ -124,7 +125,7 @@ erDiagram
 |---|---|---|
 | `handle_new_user` | trigger on `auth.users` | Creates the profile; role is always `student` |
 | `check_in(token)` | SECURITY DEFINER, callable by `authenticated` | The only way to create attendance: validates token, published status, window (30 min before start → 60 min after end), student role; duplicate-safe |
-| `promote_to_organiser(email)` | SECURITY DEFINER, **not** callable by `anon`/`authenticated` | Admin-only organiser provisioning from the SQL editor |
+| `promote_to_organiser(email)` | SECURITY DEFINER, **not** callable by `anon`/`authenticated` | Admin-only organiser provisioning from the SQL editor; also marks a pending access request approved |
 | `is_organiser()`, `owns_workshop(id)`, `has_attended(id)` | helpers for RLS policies | Role / ownership / attendance checks |
 | `create_workshop_qr_token` | trigger on `workshops` | Every workshop gets a token |
 | `set_request_fulfilled_at`, `set_updated_at` | triggers | Timestamp maintenance |
@@ -141,5 +142,6 @@ erDiagram
 | learning_pulse_responses | create own (attendees only), read own; no edits | read | — |
 | resources | read for non-draft workshops | create, edit, delete | — |
 | resource_requests | create own (always `pending`), read own; no edits | read; update `status`, `resource_id`, `organiser_note` only | — |
+| organiser_access_requests | create one for themselves (`reason` only; always `pending`), read own | — (admins decide in the SQL editor) | — |
 
 Every rule above is exercised by `npm run test:db` (see [testing.md](testing.md)).

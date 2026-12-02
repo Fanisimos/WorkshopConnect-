@@ -67,7 +67,7 @@ export function RegisterForm({ next }: { next?: string }) {
       </p>
 
       <p className="border-t border-line pt-4 text-center text-xs text-ink-muted">
-        University staff: register here, then ask your administrator to enable organiser access.
+        University staff: register here, then use “Request organiser access” at the bottom of your dashboard.
       </p>
     </form>
   );

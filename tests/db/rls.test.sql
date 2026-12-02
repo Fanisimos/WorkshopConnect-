@@ -449,5 +449,50 @@ select tests.ok((select comment_hidden and comment is not null from public.feedb
   'student still sees their own (hidden) comment');
 reset role;
 
+-- =====================================================================
+-- Requests for organiser access (migration 20261202120000)
+-- =====================================================================
+select tests.become_anon();
+select tests.throws($$insert into public.organiser_access_requests (reason) values ('I teach the SQL module')$$,
+  '42501', 'anonymous users cannot request organiser access');
+reset role;
+
+select tests.become('b0000000-0000-0000-0000-00000000000b');
+select tests.ok(tests.affected($$insert into public.organiser_access_requests (reason) values ('I run the Careers workshops')$$) = 1,
+  'a student can request organiser access');
+select tests.ok((select user_id from public.organiser_access_requests) = 'b0000000-0000-0000-0000-00000000000b',
+  'the request belongs to the logged-in student (user_id from the session)');
+select tests.ok((select status from public.organiser_access_requests) = 'pending', 'a new request is pending');
+select tests.throws($$insert into public.organiser_access_requests (reason) values ('Asking a second time')$$,
+  '23505', 'a student can only send one request');
+select tests.throws($$insert into public.organiser_access_requests (user_id, reason) values ('a0000000-0000-0000-0000-00000000000a', 'On behalf of Alex')$$,
+  '42501', 'a student cannot send a request for someone else');
+select tests.throws($$update public.organiser_access_requests set status = 'approved'$$,
+  '42501', 'a student cannot approve their own request');
+select tests.throws($$select public.promote_to_organiser('student.b@example.test')$$,
+  '42501', 'a student still cannot promote themselves');
+select tests.ok((select role from public.profiles where id = 'b0000000-0000-0000-0000-00000000000b') = 'student',
+  'requesting access does not change the role');
+reset role;
+
+select tests.become('a0000000-0000-0000-0000-00000000000a');
+select tests.ok(tests.count_rows('select * from public.organiser_access_requests') = 0,
+  'students cannot see each other''s requests');
+select tests.throws($$insert into public.organiser_access_requests (reason) values ('short')$$,
+  '23514', 'a reason must be at least 10 characters');
+reset role;
+
+select tests.become('01000000-0000-0000-0000-000000000001');
+select tests.ok(tests.count_rows('select * from public.organiser_access_requests') = 0,
+  'organisers cannot see access requests (admin only)');
+select tests.throws($$insert into public.organiser_access_requests (reason) values ('Already an organiser')$$,
+  '42501', 'an organiser cannot send a request');
+reset role;
+
+select public.promote_to_organiser('student.b@example.test');
+select tests.ok((select status from public.organiser_access_requests where user_id = 'b0000000-0000-0000-0000-00000000000b') = 'approved'
+  and (select role from public.profiles where id = 'b0000000-0000-0000-0000-00000000000b') = 'organiser',
+  'admin promotion makes them an organiser and marks the request approved');
+
 select tests.ok(true, 'ALL DATABASE TESTS PASSED');
 rollback;

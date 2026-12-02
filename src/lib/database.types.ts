@@ -143,6 +143,38 @@ export type Database = {
           },
         ]
       }
+      organiser_access_requests: {
+        Row: {
+          created_at: string
+          decided_at: string | null
+          reason: string
+          status: Database["public"]["Enums"]["access_request_status"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          decided_at?: string | null
+          reason: string
+          status?: Database["public"]["Enums"]["access_request_status"]
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          decided_at?: string | null
+          reason?: string
+          status?: Database["public"]["Enums"]["access_request_status"]
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "organiser_access_requests_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           created_at: string
@@ -367,6 +399,7 @@ export type Database = {
       promote_to_organiser: { Args: { p_email: string }; Returns: undefined }
     }
     Enums: {
+      access_request_status: "pending" | "approved" | "declined"
       request_status: "pending" | "in_progress" | "fulfilled"
       user_role: "student" | "organiser"
       workshop_status: "draft" | "published" | "completed" | "cancelled"
@@ -497,6 +530,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      access_request_status: ["pending", "approved", "declined"],
       request_status: ["pending", "in_progress", "fulfilled"],
       user_role: ["student", "organiser"],
       workshop_status: ["draft", "published", "completed", "cancelled"],

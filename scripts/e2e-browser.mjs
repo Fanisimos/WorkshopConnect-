@@ -126,6 +126,25 @@ try {
   await stu.goto(`${BASE}/organiser/workshops/${workshopId}/insights`);
   ok(new URL(stu.url()).pathname === "/dashboard", "student opening an organiser page is sent to their dashboard");
 
+  // Request organiser access (the test student may already have a pending request from an earlier run).
+  await stu.goto(`${BASE}/dashboard`);
+  await stu.getByRole("link", { name: "Request organiser access" }).click();
+  await stu.waitForURL(/\/organiser-access$/);
+  if (await stu.getByRole("button", { name: "Send request" }).isVisible()) {
+    await stu.getByLabel("Your role and the workshops you run").fill("staff");
+    await stu.getByRole("button", { name: "Send request" }).click();
+    await stu.getByText("Tell us a little more (at least 10 characters).").waitFor();
+    await stu.getByLabel("Your role and the workshops you run").fill("[E2E test] I run the weekly SQL drop-in");
+    await stu.getByRole("button", { name: "Send request" }).click();
+    await stu.getByText("Request sent").waitFor();
+  }
+  ok(
+    (await stu.getByText(/Request (sent|waiting for approval)/).isVisible()) && !(await stu.getByRole("button", { name: "Send request" }).isVisible()),
+    "student can request organiser access once; it stays pending until an admin approves",
+  );
+  const stillStudent = await stu.goto(`${BASE}/organiser`).then(() => new URL(stu.url()).pathname === "/dashboard");
+  ok(stillStudent, "a pending request gives no organiser access");
+
   await stu.goto(`${BASE}/check-in/${token}`);
   ok(await stu.getByRole("heading", { name: "You're checked in" }).isVisible(), "student scans the QR link and is checked in");
   await shot(stu, "student-check-in");

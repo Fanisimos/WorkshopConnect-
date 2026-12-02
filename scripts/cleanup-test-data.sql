@@ -19,6 +19,11 @@ delete from public.attendance               where workshop_id in (select id from
 delete from public.resources                where workshop_id in (select id from public.workshops where title like '[E2E test]%' or title like '[Smoke test]%');
 delete from public.workshops                where title like '[E2E test]%' or title like '[Smoke test]%';
 
+-- The automated test student's request for organiser access (so it doesn't
+-- sit in the admin's pending list).
+delete from public.organiser_access_requests
+where user_id in (select id from auth.users where email in ('xspot1995+wcstudent@hotmail.com', 'xspot1995+wcorganiser@hotmail.com'));
+
 -- Optional: also remove the test accounts (cascades to their remaining rows).
 -- delete from auth.users where email in ('xspot1995+wcstudent@hotmail.com', 'xspot1995+wcorganiser@hotmail.com');
 

@@ -99,6 +99,26 @@ where id = (select id from auth.users where email = 'person@example.ac.uk');
 
 Workshops they created stay in the database but nobody can manage them until the account is promoted again.
 
+**Requests for organiser access.** Staff who registered as students can ask from their dashboard ("Request organiser access"). Nothing changes until an admin acts. To see pending requests:
+
+```sql
+select u.email, p.full_name, r.reason, r.created_at
+from public.organiser_access_requests r
+join auth.users u on u.id = r.user_id
+join public.profiles p on p.id = r.user_id
+where r.status = 'pending'
+order by r.created_at;
+```
+
+Approve with `promote_to_organiser` (above), which also marks the request approved. To decline:
+
+```sql
+update public.organiser_access_requests set status = 'declined', decided_at = now()
+where user_id = (select id from auth.users where email = 'person@example.ac.uk');
+```
+
+Check who someone is (e.g. a staff email address) before approving: organisers see feedback from every student who checks in to their workshops.
+
 ## Scripts
 
 | Command | What it does |
