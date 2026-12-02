@@ -12,7 +12,7 @@ import { workshopPhase } from "@/features/workshops/phase";
 import { getVisibleWorkshops } from "@/features/workshops/queries";
 import { requireRole } from "@/lib/auth";
 import { formatDateTime, formatTimeRange } from "@/lib/dates";
-import { topicKey } from "@/lib/topics";
+import { matchingTopics, topicKey } from "@/lib/topics";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
@@ -46,10 +46,14 @@ export default async function StudentDashboardPage() {
   const resources = await getResourcesForWorkshops([...new Set([...attendedIds, ...myTopics.keys()])]);
   const forMyTopics = resources.filter((r) => r.topic && myTopics.get(r.workshop_id)?.has(topicKey(r.topic)));
 
-  const upcoming = workshops
-    .map((w) => ({ ...w, phase: workshopPhase(w, now) }))
-    .filter((w) => (w.phase === "upcoming" || w.phase === "live") && !attendedIds.includes(w.id))
-    .slice(0, 4);
+  // Follow-up workshops: upcoming workshops whose focus topics match anything
+  // the student said they still need help with (in any workshop).
+  const wanted = new Set([...myTopics.values()].flatMap((keys) => [...keys]));
+  const ahead = workshops
+    .map((w) => ({ ...w, phase: workshopPhase(w, now), matches: matchingTopics(w.focus_topics, wanted) }))
+    .filter((w) => (w.phase === "upcoming" || w.phase === "live") && !attendedIds.includes(w.id));
+  const forYou = ahead.filter((w) => w.matches.length > 0).slice(0, 3);
+  const upcoming = ahead.filter((w) => w.matches.length === 0).slice(0, 4);
 
   return (
     <>
@@ -63,7 +67,33 @@ export default async function StudentDashboardPage() {
         </Link>
       </div>
 
-      <div className="mt-8 grid gap-8 lg:grid-cols-2">
+      {forYou.length > 0 && (
+        <section aria-labelledby="for-you-heading" className="mt-8">
+          <h2 id="for-you-heading" className="mb-3 text-sm font-semibold tracking-wide text-ink-muted uppercase">
+            Workshops on topics you asked about
+          </h2>
+          <Card className="divide-y divide-line border-brand-200">
+            {forYou.map((w) => (
+              <Link
+                key={w.id}
+                href={`/workshops/${w.id}`}
+                className="flex animate-enter flex-col gap-1 p-4 hover:bg-brand-50/50 sm:flex-row sm:items-center sm:justify-between"
+              >
+                <span>
+                  <span className="block font-medium text-ink">{w.title}</span>
+                  <span className="text-xs text-brand-800">You asked about {w.matches.join(", ")}</span>
+                </span>
+                <span className="flex items-center gap-3 text-sm text-ink-muted">
+                  {formatTimeRange(w.starts_at, w.ends_at)}
+                  <PhaseBadge phase={w.phase} />
+                </span>
+              </Link>
+            ))}
+          </Card>
+        </section>
+      )}
+
+      <div className="mt-8 grid gap-8 lg:grid-cols-2 [&>*]:min-w-0">
         <section aria-labelledby="todo-heading">
           <h2 id="todo-heading" className="mb-3 text-sm font-semibold tracking-wide text-ink-muted uppercase">
             After your workshops

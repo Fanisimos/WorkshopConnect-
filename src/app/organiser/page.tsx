@@ -21,7 +21,7 @@ export default async function OrganiserDashboardPage() {
   const firstName = user.fullName.split(" ")[0];
 
   const upcoming = workshops
-    .filter((w) => w.status !== "cancelled" && w.status !== "draft" && new Date(w.ends_at) >= now)
+    .filter((w) => w.status === "published" && new Date(w.ends_at) >= now)
     .sort((a, b) => a.starts_at.localeCompare(b.starts_at));
   const totalCheckIns = workshops.reduce((sum, w) => sum + w.attendanceCount, 0);
   const feedback = summariseFeedback(engagement.feedback);
@@ -66,8 +66,8 @@ export default async function OrganiserDashboardPage() {
           </div>
           {pulse.count > 0 && <PulseDisclaimer />}
 
-          <div className="grid gap-6 lg:grid-cols-2">
-            <LearningNeedsPanel demand={demand} showWorkshopNote />
+          <div className="grid gap-6 lg:grid-cols-2 [&>*]:min-w-0">
+            <LearningNeedsPanel demand={demand} planHref={(topic) => `/organiser/workshops/new?topic=${encodeURIComponent(topic)}`} />
 
             <section aria-labelledby="ratings-heading">
               <Card className="h-full p-5">
@@ -82,7 +82,7 @@ export default async function OrganiserDashboardPage() {
                     {rated.slice(0, 6).map((w) => (
                       <li key={w.id}>
                         <Link href={`/organiser/workshops/${w.id}/insights`} className="flex items-center justify-between gap-3 py-2.5 hover:text-brand-800">
-                          <span className="truncate text-sm font-medium text-ink">{w.title}</span>
+                          <span className="min-w-0 truncate text-sm font-medium text-ink">{w.title}</span>
                           <span className="text-sm whitespace-nowrap text-ink-muted tabular-nums">
                             <span className="font-semibold text-ink">{formatScore(w.average)}</span> / 5 · {w.ratings}
                           </span>

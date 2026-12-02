@@ -72,22 +72,32 @@ export function PulsePanel({ summary }: { summary: PulseSummary }) {
   );
 }
 
-/** Topics students want help with, linked to the follow-up action. */
+/**
+ * Topics students want help with. For one workshop it links to sharing a
+ * resource; across all workshops (planHref) it shows how many workshops each
+ * topic came up in and links to planning a follow-up workshop on it.
+ */
 export function LearningNeedsPanel({
   demand,
   followUpHref,
-  showWorkshopNote = false,
+  planHref,
 }: {
   demand: TopicDemand[];
-  /** e.g. (topic) => `/organiser/workshops/${id}/follow-up?topic=...#share` */
+  /** one workshop: (topic) => `/organiser/workshops/${id}/follow-up?topic=...#share` */
   followUpHref?: (topic: string) => string;
-  showWorkshopNote?: boolean;
+  /** all workshops: (topic) => `/organiser/workshops/new?topic=...` */
+  planHref?: (topic: string) => string;
 }) {
+  const acrossWorkshops = Boolean(planHref);
+  const th = "px-2 py-2 text-right font-medium sm:px-3";
+  const td = "px-2 py-2.5 text-right text-ink-muted tabular-nums sm:px-3";
   return (
     <Card className="p-5">
       <h2 className="font-semibold text-ink">Learning needs</h2>
       <p className="text-sm text-ink-muted">
-        Topics students named in the Learning Pulse or in resource requests{showWorkshopNote ? ", across all your workshops" : ""}.
+        {acrossWorkshops
+          ? "Topics students still need help with, across all your workshops. A topic that keeps coming up is a good next workshop."
+          : "Topics students named in the Learning Pulse or in resource requests."}
       </p>
       {demand.length === 0 ? (
         <p className="mt-4 text-sm text-ink-muted">No topics mentioned yet.</p>
@@ -98,10 +108,19 @@ export function LearningNeedsPanel({
             <thead className="text-xs tracking-wide text-ink-muted uppercase">
               <tr>
                 <th scope="col" className="py-2 pr-3 font-medium">Topic</th>
-                <th scope="col" className="px-2 py-2 text-right font-medium sm:px-3">Pulse</th>
-                <th scope="col" className="px-2 py-2 text-right font-medium sm:px-3">Requests</th>
-                <th scope="col" className="px-2 py-2 text-right font-medium sm:px-3">Open</th>
-                {followUpHref && <th scope="col" className="py-2 pl-2 sm:pl-3"><span className="sr-only">Action</span></th>}
+                {acrossWorkshops ? (
+                  <>
+                    <th scope="col" className={`${th} hidden sm:table-cell`}>Mentions</th>
+                    <th scope="col" className={th}>Workshops</th>
+                  </>
+                ) : (
+                  <>
+                    <th scope="col" className={th}>Pulse</th>
+                    <th scope="col" className={th}>Requests</th>
+                  </>
+                )}
+                <th scope="col" className={th}>Open</th>
+                {(followUpHref || planHref) && <th scope="col" className="py-2 pl-2 sm:pl-3"><span className="sr-only">Action</span></th>}
               </tr>
             </thead>
             <tbody className="divide-y divide-line">
@@ -110,8 +129,19 @@ export function LearningNeedsPanel({
                   <th scope="row" className="py-2.5 pr-3 font-medium text-ink">
                     {t.label}
                   </th>
-                  <td className="px-2 py-2.5 text-right text-ink-muted tabular-nums sm:px-3">{t.pulseMentions}</td>
-                  <td className="px-2 py-2.5 text-right text-ink-muted tabular-nums sm:px-3">{t.requests}</td>
+                  {acrossWorkshops ? (
+                    <>
+                      <td className={`${td} hidden sm:table-cell`}>{t.total}</td>
+                      <td className={td}>
+                        <span className={t.workshops > 1 ? "font-semibold text-ink" : undefined}>{t.workshops}</span>
+                      </td>
+                    </>
+                  ) : (
+                    <>
+                      <td className={td}>{t.pulseMentions}</td>
+                      <td className={td}>{t.requests}</td>
+                    </>
+                  )}
                   <td className="px-2 py-2.5 text-right tabular-nums sm:px-3">
                     <span className={t.openRequests ? "font-semibold text-amber-800" : "text-ink-muted"}>{t.openRequests}</span>
                   </td>
@@ -119,6 +149,17 @@ export function LearningNeedsPanel({
                     <td className="py-2.5 pl-2 text-right sm:pl-3">
                       <Link href={followUpHref(t.label)} className="font-medium whitespace-nowrap text-brand-700 hover:underline">
                         Share<span className="sr-only sm:not-sr-only"> resource</span>
+                      </Link>
+                    </td>
+                  )}
+                  {planHref && (
+                    <td className="py-2.5 pl-2 text-right sm:pl-3">
+                      <Link
+                        href={planHref(t.label)}
+                        className="font-medium whitespace-nowrap text-brand-700 hover:underline"
+                        aria-label={`Plan a follow-up workshop on ${t.label}`}
+                      >
+                        Plan<span className="hidden sm:inline"> follow-up</span>
                       </Link>
                     </td>
                   )}

@@ -266,6 +266,39 @@ try {
   );
   await shot(org, "organiser-report");
 
+  // ------------------------------------------------------------ plan a follow-up from learning needs
+  await org.goto(`${BASE}/organiser`);
+  await org.getByRole("link", { name: "Plan a follow-up workshop on SQL JOINs" }).click();
+  await org.waitForURL(/\/organiser\/workshops\/new\?topic=/);
+  ok(
+    (await org.getByLabel("Title", { exact: true }).inputValue()) === "Follow-up: SQL JOINs" &&
+      (await org.getByLabel("Focus topics").inputValue()) === "SQL JOINs",
+    "'Plan follow-up' on the dashboard pre-fills a workshop on that topic",
+  );
+  const followUpTitle = `[E2E test] Follow-up: SQL JOINs #${Math.random().toString(36).slice(2, 6)}`;
+  const tomorrow = ukParts(new Date(Date.now() + 24 * 60 * 60 * 1000));
+  await org.getByLabel("Title", { exact: true }).fill(followUpTitle);
+  await org.getByLabel("Date").fill(tomorrow.date);
+  await org.getByLabel("Start time").fill("10:00");
+  await org.getByLabel("End time").fill("11:00");
+  await org.getByLabel("Location").fill("Room E2E");
+  await org.getByRole("button", { name: "Publish workshop" }).click();
+  await org.waitForURL(/\/organiser\/workshops\/[0-9a-f-]{36}\?created=1/);
+  const followUpId = org.url().match(/workshops\/([0-9a-f-]{36})/)[1];
+
+  await stu.goto(`${BASE}/dashboard`);
+  const forYou = stu.getByRole("region", { name: "Workshops on topics you asked about" });
+  ok(
+    (await forYou.getByText(followUpTitle).isVisible()) && (await forYou.getByText("You asked about SQL JOINs").first().isVisible()),
+    "student who asked about SQL JOINs sees the follow-up workshop on their dashboard",
+  );
+  await shot(stu, "student-dashboard-follow-up");
+
+  // Cancel it so real students don't see a test workshop as upcoming.
+  await org.goto(`${BASE}/organiser/workshops/${followUpId}`);
+  await org.getByRole("button", { name: "Cancel workshop" }).click();
+  await org.getByText("Students see this workshop as cancelled.").waitFor();
+
   await org.goto(`${BASE}/organiser/workshops/new`);
   await org.getByLabel("Title", { exact: true }).fill("[E2E test] Draft to delete");
   await org.getByLabel("Date").fill(s.date);
