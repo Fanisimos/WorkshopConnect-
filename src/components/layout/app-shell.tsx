@@ -18,7 +18,7 @@ export function AppShell({ user, nav, children }: { user: CurrentUser; nav: NavI
       >
         Skip to content
       </a>
-      <header className="sticky top-0 z-40 border-b border-line bg-white/95 backdrop-blur">
+      <header className="sticky top-0 z-40 border-b border-line bg-white/95 backdrop-blur print:hidden">
         <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-3 md:flex-row md:items-center md:gap-8">
           <div className="flex items-center justify-between gap-4">
             <Brand href={nav[0]?.href ?? "/"} />
@@ -30,10 +30,10 @@ export function AppShell({ user, nav, children }: { user: CurrentUser; nav: NavI
           <UserMenu user={user} roleLabel={roleLabel} className="hidden md:flex" />
         </div>
       </header>
-      <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:py-8">
+      <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:py-8 print:max-w-none print:p-0">
         {children}
       </main>
-      <footer className="border-t border-line">
+      <footer className="border-t border-line print:hidden">
         <SupportLink className="mx-auto max-w-6xl px-4 py-4 text-center text-xs text-ink-muted" />
       </footer>
     </div>

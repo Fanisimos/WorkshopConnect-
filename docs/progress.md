@@ -33,7 +33,7 @@ The developer felt the MVP looked too simple for the competition. These four wer
 | # | Addition | Why | Status |
 |---|---|---|---|
 | 1 | Live check-in counter on the projected QR page (count plus first name and initial of each new arrival) | Judges scan and watch themselves appear; shows the product works in the room | ✅ built 2026-12-02; `test:e2e` checks the count and name update without a reload (localhost) |
-| 2 | Impact report for the paying department: all of an organiser's workshops on one printable page, plus CSV export | Gives the buyer (careers / skills team) evidence to justify the cost | ⬜ |
+| 2 | Impact report for the paying department: all of an organiser's workshops on one printable page, plus CSV export | Gives the buyer (careers / skills team) evidence to justify the cost | ✅ built 2026-12-02 at `/organiser/report`: reach, engagement, follow-up, top needs, per-workshop table; period filter; prints to 2 A4 pages; CSV export with formula-injection protection. Unit tests + `test:e2e` (localhost) |
 | 3 | Topic trends across workshops, with "Plan a follow-up workshop" pre-filled with the topic; students who asked about it see it on their dashboard | The "nurture" idea at its strongest: the data suggests what to run next | ⬜ |
 | 4 | Password reset by 6-digit email code instead of a link | Kingston Outlook's Safe Links used up one-time reset links (a student was locked out on 2026-12-01); a code can't be consumed by a link scanner and works on any device | ⬜ needs custom SMTP (developer) |
 

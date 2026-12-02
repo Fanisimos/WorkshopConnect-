@@ -249,6 +249,23 @@ try {
   ok(await org.getByText("Outstanding requests").isVisible(), "organiser dashboard renders insights");
   await shot(org, "organiser-dashboard");
 
+  await org.getByRole("link", { name: "Report" }).click();
+  await org.waitForURL(/\/organiser\/report$/);
+  const reportOk =
+    (await org.getByRole("heading", { name: "Impact report" }).isVisible()) &&
+    (await org.getByText("Students reached").isVisible()) &&
+    (await org.getByRole("link", { name: title }).isVisible());
+  await org.getByRole("link", { name: "Last 30 days" }).click();
+  await org.waitForURL(/period=30d/);
+  ok(reportOk && (await org.getByRole("link", { name: title }).isVisible()), "impact report lists this workshop, also for the last 30 days");
+  const csvRes = await org.request.get(`${BASE}/organiser/report/csv?period=30d`);
+  const csv = await csvRes.text();
+  ok(
+    csvRes.ok() && csvRes.headers()["content-type"].startsWith("text/csv") && csv.startsWith("Date,Workshop,Status,Checked in") && csv.includes(title),
+    "report CSV downloads with a header row and this workshop",
+  );
+  await shot(org, "organiser-report");
+
   await org.goto(`${BASE}/organiser/workshops/new`);
   await org.getByLabel("Title", { exact: true }).fill("[E2E test] Draft to delete");
   await org.getByLabel("Date").fill(s.date);

@@ -5,6 +5,7 @@ const nav = [
   { href: "/organiser", label: "Dashboard", exact: true },
   { href: "/organiser/workshops", label: "Workshops" },
   { href: "/organiser/requests", label: "Requests" },
+  { href: "/organiser/report", label: "Report" },
 ];
 
 /**

@@ -10,8 +10,13 @@ import { topicKey } from "@/lib/topics";
  */
 
 export type FeedbackRow = { rating: number };
-export type PulseRow = { confidence_before: number; confidence_after: number; support_topic?: string | null };
-export type RequestRow = { topic: string | null; status: "pending" | "in_progress" | "fulfilled" };
+export type PulseRow = {
+  confidence_before: number;
+  confidence_after: number;
+  support_topic?: string | null;
+  workshop_id?: string;
+};
+export type RequestRow = { topic: string | null; status: "pending" | "in_progress" | "fulfilled"; workshop_id?: string };
 
 const mean = (xs: number[]): number | null => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null);
 
@@ -65,6 +70,8 @@ export type TopicDemand = {
   /** requests not yet fulfilled */
   openRequests: number;
   total: number;
+  /** how many different workshops the topic came up in (when rows carry workshop_id) */
+  workshops: number;
 };
 
 /**
@@ -72,15 +79,26 @@ export type TopicDemand = {
  * requests, grouped case-insensitively, most-mentioned first.
  */
 export function topicDemand(pulse: PulseRow[], requests: RequestRow[]): TopicDemand[] {
-  const byKey = new Map<string, TopicDemand & { spellings: Map<string, number> }>();
+  const byKey = new Map<string, TopicDemand & { spellings: Map<string, number>; workshopIds: Set<string> }>();
 
-  const add = (raw: string | null | undefined, kind: "pulse" | "request", open = false) => {
+  const add = (raw: string | null | undefined, kind: "pulse" | "request", open = false, workshopId?: string) => {
     if (!raw || !raw.trim()) return;
     const key = topicKey(raw);
     const label = raw.replace(/\s+/g, " ").trim();
     const entry =
       byKey.get(key) ??
-      { key, label, pulseMentions: 0, requests: 0, openRequests: 0, total: 0, spellings: new Map<string, number>() };
+      {
+        key,
+        label,
+        pulseMentions: 0,
+        requests: 0,
+        openRequests: 0,
+        total: 0,
+        workshops: 0,
+        spellings: new Map<string, number>(),
+        workshopIds: new Set<string>(),
+      };
+    if (workshopId) entry.workshopIds.add(workshopId);
     entry.spellings.set(label, (entry.spellings.get(label) ?? 0) + 1);
     if (kind === "pulse") entry.pulseMentions++;
     else {
@@ -91,11 +109,11 @@ export function topicDemand(pulse: PulseRow[], requests: RequestRow[]): TopicDem
     byKey.set(key, entry);
   };
 
-  pulse.forEach((p) => add(p.support_topic, "pulse"));
-  requests.forEach((r) => add(r.topic, "request", r.status !== "fulfilled"));
+  pulse.forEach((p) => add(p.support_topic, "pulse", false, p.workshop_id));
+  requests.forEach((r) => add(r.topic, "request", r.status !== "fulfilled", r.workshop_id));
 
   return [...byKey.values()]
-    .map(({ spellings, ...entry }) => {
+    .map(({ spellings, workshopIds, ...entry }) => {
       // first-seen spelling wins ties (Map keeps insertion order)
       let best = entry.label;
       let bestCount = 0;
@@ -105,7 +123,7 @@ export function topicDemand(pulse: PulseRow[], requests: RequestRow[]): TopicDem
           bestCount = count;
         }
       }
-      return { ...entry, label: best };
+      return { ...entry, label: best, workshops: workshopIds.size };
     })
     .sort((a, b) => b.total - a.total || b.openRequests - a.openRequests || a.label.localeCompare(b.label));
 }
