@@ -5,6 +5,7 @@ const nav = [
   { href: "/dashboard", label: "Dashboard" },
   { href: "/workshops", label: "Workshops" },
   { href: "/requests", label: "My requests" },
+  { href: "/scan", label: "Scan" },
 ];
 
 /** Every page in this group is student-only. Organisers are redirected to /organiser. */

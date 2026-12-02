@@ -57,7 +57,16 @@ export default async function StudentDashboardPage() {
 
   return (
     <>
-      <PageHeader title={`Hi, ${firstName}`} description="Your workshops, feedback and support requests in one place." />
+      <PageHeader
+        title={`Hi, ${firstName}`}
+        description="Your workshops, feedback and support requests in one place."
+        actions={
+          <ButtonLink href="/scan" size="lg" className="w-full sm:w-auto">
+            <CameraIcon />
+            Scan QR code
+          </ButtonLink>
+        }
+      />
 
       <div className="grid grid-cols-3 gap-3">
         <Stat label="Attended" value={attendedWorkshops.length} />
@@ -187,5 +196,14 @@ export default async function StudentDashboardPage() {
         </Link>
       </p>
     </>
+  );
+}
+
+function CameraIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M4 8h3l2-3h6l2 3h3v11H4z" />
+      <circle cx="12" cy="13" r="3.5" />
+    </svg>
   );
 }

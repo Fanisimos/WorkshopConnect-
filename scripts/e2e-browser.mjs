@@ -9,7 +9,12 @@
 // organiser account must have been promoted once. Each run creates one
 // workshop titled "[E2E test] …" and marks it completed at the end.
 // ---------------------------------------------------------------------
+import { writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
 import { chromium } from "playwright-core";
+import QRCode from "qrcode";
 
 const args = process.argv.slice(2);
 const BASE = (args.find((a) => !a.startsWith("--")) ?? "http://localhost:3000").replace(/\/$/, "");
@@ -35,6 +40,25 @@ function ukParts(date) {
 }
 
 const browser = await chromium.launch({ channel: "chrome", headless: true });
+
+/**
+ * A short video (Y4M) of a QR code, used as Chrome's fake camera so the
+ * in-app scanner can be tested end to end. Black modules on white, centred.
+ */
+function qrVideo(text) {
+  const qr = QRCode.create(text, { errorCorrectionLevel: "M" });
+  const n = qr.modules.size, size = 480, scale = Math.floor(size / (n + 8)), offset = Math.floor((size - n * scale) / 2);
+  const y = Buffer.alloc(size * size, 235);
+  for (let r = 0; r < n; r++)
+    for (let c = 0; c < n; c++)
+      if (qr.modules.get(r, c))
+        for (let dy = 0; dy < scale; dy++) y.fill(16, (offset + r * scale + dy) * size + offset + c * scale, (offset + r * scale + dy) * size + offset + (c + 1) * scale);
+  const chroma = Buffer.alloc((size / 2) * (size / 2) * 2, 128);
+  const frame = Buffer.concat([Buffer.from("FRAME\n"), y, chroma]);
+  const file = join(tmpdir(), `wc-qr-${process.pid}.y4m`);
+  writeFileSync(file, Buffer.concat([Buffer.from(`YUV4MPEG2 W${size} H${size} F10:1 Ip A1:1 C420jpeg\n`), ...Array(10).fill(frame)]));
+  return file;
+}
 const shot = async (page, name) => SHOTS && page.screenshot({ path: `${SHOTS}/${name}.png`, fullPage: true });
 
 async function loginAs(email, password, expectPath) {
@@ -145,9 +169,23 @@ try {
   const stillStudent = await stu.goto(`${BASE}/organiser`).then(() => new URL(stu.url()).pathname === "/dashboard");
   ok(stillStudent, "a pending request gives no organiser access");
 
-  await stu.goto(`${BASE}/check-in/${token}`);
-  ok(await stu.getByRole("heading", { name: "You're checked in" }).isVisible(), "student scans the QR link and is checked in");
-  await shot(stu, "student-check-in");
+  // In-app scanner: a second Chrome whose camera "sees" this workshop's QR code,
+  // logged in as the same student (no second login).
+  const camera = await chromium.launch({
+    channel: "chrome",
+    headless: true,
+    args: ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream", `--use-file-for-fake-video-capture=${qrVideo(qrUrl)}`],
+  });
+  const scanCtx = await camera.newContext({ viewport: { width: 390, height: 844 }, permissions: ["camera"], storageState: await stu.context().storageState() });
+  const scan = await scanCtx.newPage();
+  await stu.goto(`${BASE}/dashboard`);
+  ok(await stu.getByRole("link", { name: "Scan QR code" }).isVisible(), "student dashboard has a Scan QR code button");
+  await scan.goto(`${BASE}/scan`);
+  await scan.waitForURL(/\/check-in\//, { timeout: 20_000 });
+  await scan.getByRole("heading", { name: "You're checked in" }).waitFor();
+  ok(true, "in-app scanner reads the QR code from the camera and checks the student in, with no second login");
+  await shot(scan, "student-check-in");
+  await camera.close();
   // The projected QR page (still open in the organiser's tab) polls every few seconds.
   const liveName = await org
     .getByRole("list", { name: "Latest arrivals" })
