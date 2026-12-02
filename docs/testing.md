@@ -26,6 +26,10 @@ Four layers, from fastest to most realistic. Results below are only those that a
 | 2026-12-01 | `npm run test:e2e` | https://workshopconnectbravo11.netlify.app (commit 832335d) | **35/35 checks passed** |
 | 2026-12-01 | `npm run test:live` | https://workshopconnectbravo11.netlify.app (commit 832335d) | **all checks passed** (25 `ok` lines) |
 | 2026-12-01 | `npm run test:e2e` + `npm run test:live` | https://workshopconnectbravo11.netlify.app (commit 8285376, dark cyan restyle and animations) | **35/35 e2e checks passed**; live smoke passed |
+| 2026-12-02 | `npm run test:e2e` + `npm run test:live` | https://workshopconnectbravo11.netlify.app (commit e7ab5e2: live counter, impact report, follow-up planning) | **41/41 e2e checks passed**; live smoke passed |
+| 2026-12-02 | `npm run test:db` | local Postgres 16 | 115 checks passed (adds organiser access requests) |
+| 2026-12-02 | `npm test` | — | 106 tests passed |
+| 2026-12-02 | `npm run test:e2e` + `npm run test:live` | https://workshopconnectbravo11.netlify.app (commit 4ef3510: organiser access requests, in-app QR scanner) | **44/44 e2e checks passed**, including a real scan through Chrome's fake camera; live smoke passed |
 
 Issues found by the first end-to-end runs (2026-11-10):
 - **Script bug:** the login helper treated `/login` itself as "landed", so it reported the organiser as not promoted. Fixed in the script.
