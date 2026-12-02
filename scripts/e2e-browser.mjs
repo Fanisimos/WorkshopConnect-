@@ -105,6 +105,7 @@ try {
   const qrUrl = await org.locator("p.font-mono").innerText();
   const token = qrUrl.match(/check-in\/([0-9a-f-]{36})/)?.[1];
   ok(Boolean(token) && (await org.locator("svg").count()) > 0, `QR page shows a QR code (${qrUrl})`);
+  ok(await org.getByText("Waiting for the first scan…").isVisible(), "live counter on the QR page starts at 0");
   await shot(org, "organiser-qr");
 
   // ------------------------------------------------------------ student
@@ -128,6 +129,15 @@ try {
   await stu.goto(`${BASE}/check-in/${token}`);
   ok(await stu.getByRole("heading", { name: "You're checked in" }).isVisible(), "student scans the QR link and is checked in");
   await shot(stu, "student-check-in");
+  // The projected QR page (still open in the organiser's tab) polls every few seconds.
+  const liveName = await org
+    .getByRole("list", { name: "Latest arrivals" })
+    .getByText("Smoke S.")
+    .waitFor({ timeout: 15_000 })
+    .then(() => true, () => false);
+  ok(liveName && (await org.getByRole("region", { name: "Live check-ins" }).getByText("1", { exact: true }).isVisible()),
+    "QR page counter updates live to 1 and shows 'Smoke S.' without a reload");
+  await shot(org, "organiser-qr-live");
   await stu.goto(`${BASE}/check-in/${token}`);
   ok(await stu.getByRole("heading", { name: "Already checked in" }).isVisible(), "scanning again says 'Already checked in'");
 

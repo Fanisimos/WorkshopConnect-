@@ -26,6 +26,17 @@ Evidence refers to [testing.md](testing.md).
 | Password reset (from the student Q&A) | 🟡 | pages and errors covered by `test:e2e` on Netlify; a real reset email not yet tried |
 | Workshop contact email; optional support email in the footer (from the student Q&A) | ✅ / 🟡 | contact email: `test:db`, `test:e2e`; support email shows only once `NEXT_PUBLIC_SUPPORT_EMAIL` is set (not set yet) |
 
+## Additions for the Bright Ideas final (approved 2026-12-02)
+
+The developer felt the MVP looked too simple for the competition. These four were chosen because each supports the demo, the "who pays" answer, or reliability, without cluttering the student side.
+
+| # | Addition | Why | Status |
+|---|---|---|---|
+| 1 | Live check-in counter on the projected QR page (count plus first name and initial of each new arrival) | Judges scan and watch themselves appear; shows the product works in the room | ✅ built 2026-12-02; `test:e2e` checks the count and name update without a reload (localhost) |
+| 2 | Impact report for the paying department: all of an organiser's workshops on one printable page, plus CSV export | Gives the buyer (careers / skills team) evidence to justify the cost | ⬜ |
+| 3 | Topic trends across workshops, with "Plan a follow-up workshop" pre-filled with the topic; students who asked about it see it on their dashboard | The "nurture" idea at its strongest: the data suggests what to run next | ⬜ |
+| 4 | Password reset by 6-digit email code instead of a link | Kingston Outlook's Safe Links used up one-time reset links (a student was locked out on 2026-12-01); a code can't be consumed by a link scanner and works on any device | ⬜ needs custom SMTP (developer) |
+
 ## Deliverables
 
 | Deliverable | Status |
